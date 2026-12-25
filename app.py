@@ -10,7 +10,24 @@ from faster_whisper import WhisperModel
 load_dotenv(Path(__file__).parent / ".env")
 CEREBRAS_KEY = os.getenv("CEREBRAS_API_KEY", "").strip()
 KB_PATH = Path(__file__).parent / "knowledge.json"
-KB = json.loads(KB_PATH.read_text()) if KB_PATH.exists() else []
+
+def load_kb():
+    if not KB_PATH.exists():
+        return []
+    raw = json.loads(KB_PATH.read_text())
+    if isinstance(raw, dict):
+        out = []
+        for k, v in raw.items():
+            if isinstance(v, dict):
+                out.append({"url": v.get("url") or k, "text": v.get("text") or v.get("content") or json.dumps(v)})
+            else:
+                out.append({"url": str(k), "text": str(v)})
+        return out
+    if isinstance(raw, list):
+        return [i if isinstance(i, dict) else {"url": "", "text": str(i)} for i in raw]
+    return []
+
+KB = load_kb()
 whisper_model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
 
 app = FastAPI()
@@ -26,12 +43,12 @@ def pick_ctx(url: str, page_text: str, msg: str) -> str:
     words = re.findall(r"[a-z0-9]{3,}", q)
     scored = sorted(
         KB,
-        key=lambda i: sum(1 for w in words if w in (i.get("url", "") + i.get("text", "")).lower())
-        + (10 if url and url.lower().rstrip("/") in (i.get("url") or "").lower() else 0),
+        key=lambda i: sum(1 for w in words if w in (str(i.get("url", "")) + " " + str(i.get("text", ""))).lower())
+        + (10 if url and url.lower().rstrip("/") in str(i.get("url", "")).lower() else 0),
         reverse=True,
     )
     for item in scored[:3]:
-        parts.append(f"Site ({item.get('url')}):\n{(item.get('text') or '')[:1800]}")
+        parts.append(f"Site ({item.get('url')}):\n{str(item.get('text') or '')[:1800]}")
     return "\n\n".join(parts)[:6500]
 
 def pick_glyph(url: str, text: str) -> str:
@@ -123,6 +140,35 @@ async def chat(request: Request):
         r.raise_for_status()
         reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "I'm here to help guide you."
     return {"reply": reply, "glyph": pick_glyph(url, msg + " " + reply)}
+
+@app.post("/api/inspect")
+async def inspect(request: Request):
+    b = await request.json()
+    label = (b.get("label") or "").strip()[:200]
+    href = (b.get("href") or "").strip()[:300]
+    url = (b.get("page_url") or "").strip()
+    ptxt = (b.get("page_text") or "").strip()
+    ctx = pick_ctx(href or url, ptxt, label + " " + href)
+    sys_p = (
+        "You are the AdValorem proactive site guide. The visitor is hovering over an element on the page. "
+        "Explain in 1 to 2 crisp, warm, practical sentences what this section or subsite does and how it benefits them. "
+        "Plain text only, no markdown, no JSON.\n\n" + ctx
+    )
+    user_p = f"Element text: {label}\nLink target: {href or 'same page'}\nCurrent page: {url}"
+    async with httpx.AsyncClient(timeout=20) as c:
+        r = await c.post(
+            "https://api.cerebras.ai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {CEREBRAS_KEY}"},
+            json={
+                "model": "gpt-oss-120b",
+                "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
+                "max_tokens": 512,
+                "temperature": 0.5,
+            },
+        )
+        r.raise_for_status()
+        summary = clean(r.json()["choices"][0]["message"]["content"] or "")
+    return {"summary": summary, "glyph": pick_glyph(href or url, label + " " + summary)}
 
 @app.post("/api/tts")
 async def tts(request: Request):

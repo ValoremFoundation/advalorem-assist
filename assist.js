@@ -1,7 +1,7 @@
 (() => {
-  if (window.__AV_ORB_V7__) return;
-  window.__AV_ORB_V7__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v7_" + location.hostname;
+  if (window.__AV_ORB_V8__) return;
+  window.__AV_ORB_V8__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v8_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -14,14 +14,14 @@
     #av-ctrl{display:flex;gap:6px;margin-top:-10px;pointer-events:auto;background:rgba(8,13,26,.8);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:4px 8px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
     .av-btn{background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:13px;line-height:1;padding:3px 6px;border-radius:999px;transition:background .2s,color .2s}
     .av-btn:hover,.av-btn.on{background:rgba(56,189,248,.22);color:#fff}
-    #av-pill{position:fixed;z-index:2147483647;max-width:min(330px,calc(100vw - 28px));background:rgba(8,13,26,.92);color:#f8fafc;
-      border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.45;
+    #av-pill{position:fixed;z-index:2147483647;max-width:min(340px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
+      border:1px solid rgba(148,163,184,.32);border-radius:16px;padding:11px 14px;font-size:13px;line-height:1.45;
       box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);display:none;pointer-events:auto}
     #av-pill.show{display:block}
     #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
     #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh}
     #av-fx{z-index:2147483646}
-    .av-hl{outline:2px solid rgba(56,189,248,.75)!important;outline-offset:4px!important;box-shadow:0 0 22px rgba(56,189,248,.35)!important;transition:outline .2s,box-shadow .2s!important}
+    .av-hl{outline:2px solid rgba(56,189,248,.78)!important;outline-offset:4px!important;box-shadow:0 0 24px rgba(56,189,248,.35)!important;transition:outline .2s,box-shadow .2s!important}
   `;
   document.head.appendChild(st);
 
@@ -41,12 +41,14 @@
   document.body.appendChild(overlay);
   const beam1 = overlay.querySelector("#av-path-1"), beam2 = overlay.querySelector("#av-path-2");
 
+  // Fullscreen FX canvas: confetti burst + swarming mini-cursors
   const fx = document.createElement("canvas"); fx.id = "av-fx";
   fx.width = innerWidth; fx.height = innerHeight;
   document.body.appendChild(fx);
   const fxCtx = fx.getContext("2d");
   addEventListener("resize", () => { fx.width = innerWidth; fx.height = innerHeight; });
-  let sparks = [];
+
+  let sparks = [], swarm = [];
   function burstConfetti(bx, by) {
     const colors = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#f472b6", "#ffffff"];
     for (let i = 0; i < 65; i++) {
@@ -58,6 +60,23 @@
         col: colors[i % colors.length], life: 1
       });
     }
+  }
+
+  function launchSwarm(el) {
+    const r = el.getBoundingClientRect();
+    const ox = x + 58, oy = y + 58;
+    const targets = [
+      [r.left + 8, r.top + 8],
+      [r.right - 8, r.top + 8],
+      [r.right - 8, r.bottom - 8],
+      [r.left + 8, r.bottom - 8],
+      [(r.left + r.right) / 2, r.top - 6]
+    ];
+    const cols = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#7dd3fc"];
+    swarm = targets.map((pt, i) => ({
+      x: ox, y: oy, tx: pt[0], ty: pt[1], col: cols[i % cols.length],
+      life: 1, ph: i * 1.2
+    }));
   }
 
   const wrap = document.createElement("div"); wrap.id = "av-wrap";
@@ -84,8 +103,8 @@
     { name: "Constellation", shape: "constellation", pal: ["rgba(168,85,247,0.56)", "rgba(56,189,248,0.3)", "rgba(139,92,246,0)"], speed: 1.1 }
   ];
 
-  let intro = "You can talk to me like a normal person — move your cursor over anything here and I'll map it out, or click me to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "You can talk to me like a normal person — hover over anything on the Syndicate page and I'll map it out, or click me to talk."; }
+  let intro = "You can talk to me like a normal person — hover over anything here and I'll swarm in to explain what it does for you, or click me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "You can talk to me like a normal person — hover over anything on the Syndicate page and I'll explain how it works, or click me to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -102,24 +121,42 @@
 
   let tx = innerWidth - 138, ty = innerHeight - 158, x = tx, y = ty;
   let lastMove = Date.now(), state = "idle", inWelcome = false, hovering = false, guideOn = true, t = 0;
-  let activeEl = null, lastTarget = null;
+  let activeEl = null, lastTarget = null, dwellTimer = null;
+  const inspectCache = new Map();
 
   wrap.addEventListener("mouseenter", () => { hovering = true; });
   wrap.addEventListener("mouseleave", () => { hovering = false; });
 
   function clearHighlight() {
+    clearTimeout(dwellTimer);
     if (activeEl) { activeEl.classList.remove("av-hl"); activeEl = null; }
     beam1.setAttribute("d", ""); beam2.setAttribute("d", "");
+    swarm = [];
   }
 
-  function describeEl(el) {
-    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 72);
-    const tag = el.tagName.toLowerCase();
-    if (!label) return null;
-    if (tag === "a") return `Link → "${label}" — click to open this path.`;
-    if (tag === "button") return `Action → "${label}" — click to trigger.`;
-    if (/^h[1-3]$/.test(tag)) return `Section → "${label}" — click me to ask about this.`;
-    return `Mapped: "${label}" — click me to explore.`;
+  async function inspectElement(el) {
+    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    const href = el.getAttribute("href") || (el.closest("a") ? el.closest("a").getAttribute("href") : "") || "";
+    if (!label || label.length < 3) return;
+    const key = label + "|" + href;
+    launchSwarm(el);
+    if (inspectCache.has(key)) {
+      if (activeEl === el && state === "idle") showPill(inspectCache.get(key));
+      return;
+    }
+    showPill(`Inspecting "${label.slice(0, 48)}"…`);
+    try {
+      const res = await fetch(`${API}/api/inspect`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label, href, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2500) })
+      });
+      const data = await res.json();
+      if (data.summary) {
+        inspectCache.set(key, data.summary);
+        if (data.glyph) { glyph = data.glyph; glyphDepth = Math.min(0.85, glyphDepth + 0.08); }
+        if (activeEl === el && state === "idle") showPill(data.summary);
+      }
+    } catch {}
   }
 
   function updateBeam() {
@@ -140,8 +177,11 @@
       const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article,section") : null;
       if (target && target !== lastTarget) {
         clearHighlight();
-        const desc = describeEl(target);
-        if (desc) { activeEl = target; lastTarget = target; target.classList.add("av-hl"); if (state === "idle") showPill(desc); }
+        activeEl = target; lastTarget = target;
+        target.classList.add("av-hl");
+        if (state === "idle") {
+          dwellTimer = setTimeout(() => { if (activeEl === target && state === "idle") inspectElement(target); }, 700);
+        }
       }
       const cx = x + 58, cy = y + 58;
       if (Math.hypot(e.clientX - cx, e.clientY - cy) < 165) return;
@@ -179,7 +219,8 @@
     if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
     posPill(); updateBeam();
 
-    if (sparks.length) {
+    // Render confetti + swarming mini-cursors
+    if (sparks.length || swarm.length) {
       fxCtx.clearRect(0, 0, fx.width, fx.height);
       sparks = sparks.filter((s) => s.life > 0.02);
       for (const s of sparks) {
@@ -188,7 +229,19 @@
         fxCtx.globalAlpha = Math.max(0, s.life); fxCtx.fillStyle = s.col;
         fxCtx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); fxCtx.restore();
       }
-      if (!sparks.length) fxCtx.clearRect(0, 0, fx.width, fx.height);
+      swarm = swarm.filter((c) => c.life > 0.03);
+      for (const c of swarm) {
+        c.x += (c.tx + Math.sin(t * 4 + c.ph) * 6 - c.x) * 0.14;
+        c.y += (c.ty + Math.cos(t * 4 + c.ph) * 6 - c.y) * 0.14;
+        c.life -= 0.008;
+        fxCtx.save(); fxCtx.translate(c.x, c.y);
+        fxCtx.globalAlpha = Math.min(0.95, c.life * 1.4);
+        fxCtx.fillStyle = c.col;
+        fxCtx.beginPath();
+        fxCtx.moveTo(0, 0); fxCtx.lineTo(12, 5); fxCtx.lineTo(6, 7); fxCtx.lineTo(4, 13); fxCtx.closePath();
+        fxCtx.fill(); fxCtx.restore();
+      }
+      if (!sparks.length && !swarm.length) fxCtx.clearRect(0, 0, fx.width, fx.height);
     }
 
     ctx.clearRect(0, 0, 232, 232);
@@ -317,13 +370,16 @@
       setState("thinking"); showPill("Thinking…");
       try {
         const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: mime || "audio/webm" }), "s.webm");
-        const txt = ((await (await fetch(`${API}/api/stt`, { method: "POST", body: fd })).json()).text || "").trim();
+        const sttRes = await fetch(`${API}/api/stt`, { method: "POST", body: fd });
+        const sttData = await sttRes.json();
+        const txt = (sttData.text || "").trim();
         if (!txt) { showPill("Didn't catch that — click the orb to speak."); setState("idle"); return; }
         showPill(`"${txt}"`);
-        const cd = await (await fetch(`${API}/api/chat`, {
+        const chatRes = await fetch(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3500), history })
-        })).json();
+        });
+        const cd = await chatRes.json();
         const reply = cd.reply || cd.error || "Sorry, something went wrong.";
         if (cd.glyph) { glyph = cd.glyph; glyphDepth = Math.min(0.85, glyphDepth + 0.15); }
         const low = reply.toLowerCase();
@@ -333,7 +389,7 @@
         try { sessionStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
         showPill(reply);
         await speakText(reply);
-      } catch { showPill("Connection hiccup — click the orb to try again."); setState("idle"); }
+      } catch (err) { showPill(`Error: ${err.message || "try clicking the orb again"}`); setState("idle"); }
     };
     rec.start(); setState("listening"); showPill("Listening… click the orb when done.");
     timer = setTimeout(stopRec, 12000);
@@ -346,7 +402,7 @@
     e.stopPropagation(); guideOn = !guideOn;
     e.currentTarget.classList.toggle("on", guideOn);
     if (!guideOn) { clearHighlight(); tx = innerWidth - 138; ty = innerHeight - 158; showPill("Parked in corner — click 🧭 anytime to resume live guide."); }
-    else showPill("Live guide active — move your cursor over any section.");
+    else showPill("Live guide active — hover over any section to swarm & explain.");
   });
   ctrl.querySelector("#av-b-form").addEventListener("click", (e) => {
     e.stopPropagation(); moodIdx = (moodIdx + 1) % MOODS.length;
