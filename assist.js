@@ -1,10 +1,10 @@
 (() => {
   const host = location.hostname.toLowerCase();
-  if (host.includes("market.") || window.__AV_ORB_V15__) return;
-  window.__AV_ORB_V15__ = true;
+  if (host.includes("market.") || window.__AV_ORB_V16__) return;
+  window.__AV_ORB_V16__ = true;
 
   function boot() {
-    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v15_" + host;
+    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v16_" + host;
     let history = [];
     try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -14,7 +14,7 @@
       #av-canvas{width:110px;height:110px;cursor:pointer;pointer-events:auto;display:block;transition:transform .4s ease}
       #av-canvas.welcome{transform:scale(1.45)}
       #av-canvas.sleeping{opacity:.65;transform:scale(.9)}
-      #av-pill{position:fixed;z-index:2147483647;max-width:min(260px,calc(100vw - 28px));background:rgba(8,13,26,.94);color:#f8fafc;
+      #av-pill{position:fixed;z-index:2147483647;max-width:min(265px,calc(100vw - 28px));background:rgba(8,13,26,.94);color:#f8fafc;
         border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:8px 11px;font-size:12px;line-height:1.38;
         box-shadow:0 10px 26px rgba(0,0,0,.42);display:none;pointer-events:auto}
       #av-pill.show{display:block}
@@ -122,7 +122,7 @@
     let intro = "Hi, I'm your AdValorem guide. Hover over any card and I'll explain it, or tap me to talk.";
     if (host.includes("gp.")) { glyph = "equity"; intro = "Hi! Hover any Syndicate card and I'll explain it, or tap me to apply and book a call."; }
     else if (host.includes("lovehumanity")) { glyph = "heart"; intro = "Welcome to Love of Humanity. Hover any card to learn more, or tap me to support our mission."; }
-    else if (host.includes("starknet")) { glyph = "hex"; intro = "Welcome to AdValorem Starknet. Hover any card to explore staking, agents, or NFTs, or tap me to talk."; }
+    else if (host.includes("starknet")) { glyph = "hex"; intro = "Welcome to AdValorem Starknet. Hover any card to explore STRK staking, civic pools, or NFTs, or tap me to talk."; }
     else if (host.includes("ai.")) { glyph = "compass"; intro = "Welcome to AI Guy. Hover any service card or tap me to book an AI package."; }
     else if (host.includes("greatlodge")) { glyph = "compass"; intro = "Welcome to Great Lodge. Hover any stay, course, or membership card, or tap me to join."; }
     else if (host.includes("agentnet")) { glyph = "hex"; intro = "Welcome to AgentNet. Hover any card to see how to connect agents and earn, or tap me to talk."; }
@@ -135,18 +135,25 @@
 
     function findCard(el) {
       if (!el || wrap.contains(el) || pill.contains(el)) return null;
-      if (el.closest("nav,header,footer,button,input,select,textarea")) return null;
+      if (el.closest("nav,header,footer,input,select,textarea")) return null;
       let cur = el;
-      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+      for (let i = 0; i < 7 && cur && cur !== document.body && cur !== document.documentElement; i++) {
         const r = cur.getBoundingClientRect();
         const tag = cur.tagName;
         const cls = String(cur.className || "").toLowerCase();
-        const isCardLike =
-          tag === "ARTICLE" ||
-          cls.includes("card") || cls.includes("tile") || cls.includes("panel") || cls.includes("item") ||
-          (tag === "A" && r.width >= 140 && r.height >= 70);
-        if (isCardLike && r.width >= 120 && r.height >= 60 && r.height < innerHeight * 0.85) {
-          return cur.querySelector("h2,h3,h4,.title,strong") || cur;
+        const inSize = r.width >= 130 && r.width <= innerWidth * 0.92 && r.height >= 55 && r.height <= innerHeight * 0.82;
+        if (inSize) {
+          const isNamed = tag === "ARTICLE" || tag === "LI" ||
+            /card|tile|panel|item|box|step|tier|feature|mission|provider|offer|stat|metric/.test(cls) ||
+            (tag === "A" && r.width >= 140 && r.height >= 65);
+          if (isNamed) return cur;
+          if ((tag === "DIV" || tag === "SECTION") && cur.querySelector("h2,h3,h4,strong")) {
+            const cs = getComputedStyle(cur);
+            const hasChrome = (cs.borderWidth && cs.borderWidth !== "0px") ||
+              (cs.boxShadow && cs.boxShadow !== "none") ||
+              (cs.borderRadius && cs.borderRadius !== "0px" && cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)");
+            if (hasChrome) return cur;
+          }
         }
         cur = cur.parentElement;
       }
@@ -154,15 +161,15 @@
     }
 
     function findVisibleCenterCard() {
-      const cands = Array.from(document.querySelectorAll("article,[class*='card'],[class*='tile'],main a,section a")).filter((el) => {
+      const cands = Array.from(document.querySelectorAll("article,[class*='card'],[class*='tile'],[class*='panel'],main a,section a,main > div > div")).filter((el) => {
         if (el.closest("nav,header,footer")) return false;
         const r = el.getBoundingClientRect();
-        return r.width >= 140 && r.height >= 65 && r.height < innerHeight * 0.8 && r.top >= 70 && r.bottom <= innerHeight - 70;
+        return r.width >= 140 && r.width <= innerWidth * 0.9 && r.height >= 65 && r.height < innerHeight * 0.8 && r.top >= 70 && r.bottom <= innerHeight - 70;
       });
       if (!cands.length) return null;
       const mid = innerHeight * 0.45;
       cands.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
-      return cands[0].querySelector("h2,h3,h4,.title,strong") || cands[0];
+      return cands[0];
     }
 
     let tx = innerWidth - 130, ty = innerHeight - 140, x = tx, y = ty;
@@ -187,12 +194,12 @@
     }
 
     async function inspectElement(el) {
-      const label = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100);
-      const card = el.closest("article,[class*='card'],[class*='tile'],a,section") || el.parentElement;
-      const snippet = card ? (card.innerText || "").replace(/\s+/g, " ").trim().slice(0, 260) : label;
+      const titleEl = el.querySelector("h1,h2,h3,h4,.title,strong") || el;
+      const label = (titleEl.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100);
+      const snippet = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 280);
       if (!label || label.length < 2) return;
       moodIdx = pickMoodForText(label + " " + snippet);
-      launchSwarm(card || el);
+      launchSwarm(el);
       if (inspectCache.has(label)) {
         const s = inspectCache.get(label);
         if (activeEl === el && state !== "listening") { showPill(s); speakText(s); }
@@ -240,7 +247,7 @@
       lastMouseCheck = now; lastMove = now;
       if (inWelcome || hovering) return;
       const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
-      if (target) targetElement(target, 550);
+      if (target) targetElement(target, 350);
       if (Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
       canvas.classList.remove("sleeping");
       tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + 60));
@@ -451,8 +458,6 @@
     });
   }
 
-  // Load cleanly in the background when browser is idle (zero scroll/load lag)
-  const start = () => ("requestIdleCallback" in window ? requestIdleCallback(boot, { timeout: 1800 }) : setTimeout(boot, 900));
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  if (document.body) setTimeout(boot, 350);
+  else document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 350), { once: true });
 })();

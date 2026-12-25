@@ -44,15 +44,15 @@ def site_goal(url: str) -> str:
     if "gp.advalorem" in u:
         return "Site goal: Convert accredited investors to join the AdValorem Syndicate by completing the application form and booking a TidyCal call."
     if "ai.advalorem" in u:
-        return "Site goal: Guide visitors to book AI service packages so AI Guy can build and run AI solutions for them."
+        return "Site goal: Guide visitors to book AI service packages or schedule a call at https://tidycal.com/advalorem/ai-guy so AI Guy can build and run AI solutions for them."
     if "greatlodge" in u:
         return "Site goal: Invite visitors to join the Great Lodge community by booking stays, memberships, courses, or events."
     if "agentnet" in u:
-        return "Site goal: Guide visitors to become a provider or supplier, connect their AI agents, and earn with their data using MCP or x402."
+        return "Site goal: Explain clearly how AgentNet works and convert visitors to become a provider or supplier, connect their AI agents, request outcomes, and earn with their data using MCP or x402."
     if "lovehumanity" in u:
         return "Site goal: Inspire visitors to donate (tax-deductible 501(c)(3), EIN 99-3363114) to Love of Humanity's wealth preservation, community stewardship, and NJ public-policy research — or start a 50/50 co-branded partnership."
     if "starknet" in u:
-        return "Site goal: Guide visitors to delegate STRK to AdValorem for rewards, send agents to run on Starknet, create civic liquidity pools, and mint NFTs for redemptions and staking rewards."
+        return "Site goal: Guide visitors to delegate STRK or BTC (WBTC, tBTC, LBTC, SolvBTC) to AdValorem's live Starknet Mainnet validator (2% fee, keep 98% of rewards), create civic liquidity pools, and mint NFTs for redemptions and staking rewards. Do not mention AgentNet on Starknet."
     return "Site goal: Help visitors explore the AdValorem ecosystem and encourage them to email info@advalorem.io to connect or get started."
 
 def pick_action_hint(url: str, msg: str, reply: str) -> str:
@@ -67,8 +67,8 @@ def pick_action_hint(url: str, msg: str, reply: str) -> str:
         return "email|contact|mailto|info@advalorem"
     if any(k in s for k in ("sponsor", "podcast")):
         return "sponsor|podcast|book|pay"
-    if any(k in s for k in ("delegate", "strk", "stake", "mint", "nft", "liquidity", "pool", "agent", "provider", "supplier", "x402", "mcp")):
-        return "delegate|stake|mint|pool|agent|provider|supplier|connect|x402"
+    if any(k in s for k in ("delegate", "strk", "stake", "mint", "nft", "liquidity", "pool", "wallet", "provider", "supplier", "x402", "mcp", "connect")):
+        return "delegate|stake|mint|pool|wallet|provider|supplier|connect|x402"
     return ""
 
 def pick_ctx(url: str, page_text: str, msg: str) -> str:
@@ -192,8 +192,8 @@ async def inspect(request: Request):
     url = (b.get("page_url") or "").strip()
     ctx = pick_ctx(url, snippet, label)
     sys_p = (
-        "You are the AdValorem voice guide. In ONE complete, punchy spoken sentence (maximum 14 words), "
-        "explain what this card does for the visitor and nudge them toward the site's goal. Plain text only, no markdown.\n\n" + ctx
+        "You are the AdValorem voice guide. In ONE complete, punchy spoken sentence (maximum 16 words), "
+        "explain how this card works for the visitor and nudge them toward the site's conversion goal. Plain text only, no markdown.\n\n" + ctx
     )
     user_p = f"Card title: {label}\nCard details: {snippet}"
     async with httpx.AsyncClient(timeout=15) as c:
