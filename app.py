@@ -52,7 +52,12 @@ def site_goal(url: str) -> str:
     if "lovehumanity" in u:
         return "Site goal: Inspire visitors to donate (tax-deductible 501(c)(3), EIN 99-3363114) to Love of Humanity's wealth preservation, community stewardship, and NJ public-policy research — or start a 50/50 co-branded partnership."
     if "starknet" in u:
-        return "Site goal: Guide visitors to delegate STRK or BTC (WBTC, tBTC, LBTC, SolvBTC) to AdValorem's live Starknet Mainnet validator (2% fee, keep 98% of rewards), create civic liquidity pools, and mint NFTs for redemptions and staking rewards. Do not mention AgentNet on Starknet."
+        return (
+            "Site goal: Give a crisp, step-by-step Starknet staking tutorial with clear calls to action: "
+            "1) Get Ready X or Braavos wallet, 2) Move STRK or BTC (WBTC, tBTC, LBTC, SolvBTC) or use the 1-Click Avnu Swap & Stake Zap from ETH/USDC, "
+            "3) Connect your wallet, 4) Delegate to AdValorem's live Starknet Mainnet validator (2% fee, keep 98% of rewards, self-custody), "
+            "5) Track and claim rewards anytime. Also explain civic liquidity pools and NFTs when asked. Never mention AgentNet on Starknet."
+        )
     return "Site goal: Help visitors explore the AdValorem ecosystem and encourage them to email info@advalorem.io to connect or get started."
 
 def pick_action_hint(url: str, msg: str, reply: str) -> str:
@@ -67,8 +72,8 @@ def pick_action_hint(url: str, msg: str, reply: str) -> str:
         return "email|contact|mailto|info@advalorem"
     if any(k in s for k in ("sponsor", "podcast")):
         return "sponsor|podcast|book|pay"
-    if any(k in s for k in ("delegate", "strk", "stake", "mint", "nft", "liquidity", "pool", "wallet", "provider", "supplier", "x402", "mcp", "connect")):
-        return "delegate|stake|mint|pool|wallet|provider|supplier|connect|x402"
+    if any(k in s for k in ("delegate", "strk", "stake", "mint", "nft", "liquidity", "pool", "wallet", "ready x", "avnu", "zap", "swap", "provider", "supplier", "x402", "mcp", "connect")):
+        return "delegate|stake|connect|wallet|ready x|avnu|zap|swap|mint|pool|provider|supplier|x402"
     return ""
 
 def pick_ctx(url: str, page_text: str, msg: str) -> str:
@@ -162,7 +167,7 @@ async def chat(request: Request):
         "You are the live voice guide for AdValorem. The user is speaking to you via microphone (already transcribed) "
         "and your reply will be spoken aloud. NEVER say you cannot hear audio. "
         "Whenever the visitor shows interest, actively guide them toward the site's conversion goal and tell them the exact next step. "
-        "Reply in 1 to 2 short, complete spoken sentences (under 28 words). Plain text only, no markdown, no bullets, no JSON.\n\n"
+        "Reply in 1 to 2 short, complete spoken sentences (under 30 words). Plain text only, no markdown, no bullets, no JSON.\n\n"
         + pick_ctx(url, ptxt, msg)
     )
     msgs = (
@@ -192,8 +197,8 @@ async def inspect(request: Request):
     url = (b.get("page_url") or "").strip()
     ctx = pick_ctx(url, snippet, label)
     sys_p = (
-        "You are the AdValorem voice guide. In ONE complete, punchy spoken sentence (maximum 16 words), "
-        "explain how this card works for the visitor and nudge them toward the site's conversion goal. Plain text only, no markdown.\n\n" + ctx
+        "You are the AdValorem voice guide. In ONE complete, concise spoken sentence (maximum 18 words), "
+        "explain clearly how this step or card works and give the exact next action to get started. Plain text only, no markdown.\n\n" + ctx
     )
     user_p = f"Card title: {label}\nCard details: {snippet}"
     async with httpx.AsyncClient(timeout=15) as c:

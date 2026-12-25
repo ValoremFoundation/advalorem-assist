@@ -1,10 +1,11 @@
 (() => {
   const host = location.hostname.toLowerCase();
-  if (host.includes("market.") || window.__AV_ORB_V16__) return;
-  window.__AV_ORB_V16__ = true;
+  if (host.includes("market.") || window.__AV_ORB_V17__) return;
+  window.__AV_ORB_V17__ = true;
 
   function boot() {
-    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v16_" + host;
+    if (!document.body) return;
+    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v17_" + host;
     let history = [];
     try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -14,16 +15,16 @@
       #av-canvas{width:110px;height:110px;cursor:pointer;pointer-events:auto;display:block;transition:transform .4s ease}
       #av-canvas.welcome{transform:scale(1.45)}
       #av-canvas.sleeping{opacity:.65;transform:scale(.9)}
-      #av-pill{position:fixed;z-index:2147483647;max-width:min(265px,calc(100vw - 28px));background:rgba(8,13,26,.94);color:#f8fafc;
+      #av-pill{position:fixed;z-index:2147483647;max-width:min(275px,calc(100vw - 28px));background:rgba(8,13,26,.94);color:#f8fafc;
         border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:8px 11px;font-size:12px;line-height:1.38;
         box-shadow:0 10px 26px rgba(0,0,0,.42);display:none;pointer-events:auto}
       #av-pill.show{display:block}
       #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
       #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh;display:none}
       #av-fx{z-index:2147483646}
-      .av-hl{outline:2px solid rgba(56,189,248,.8)!important;outline-offset:4px!important}
+      .av-hl{outline:2px solid rgba(56,189,248,.85)!important;outline-offset:4px!important}
     `;
-    document.head.appendChild(st);
+    (document.head || document.documentElement).appendChild(st);
 
     const svgNS = "http://www.w3.org/2000/svg";
     const overlay = document.createElementNS(svgNS, "svg");
@@ -70,7 +71,7 @@
     function swarmActionByHint(hint) {
       if (!hint) return;
       const re = new RegExp(hint, "i");
-      const cands = Array.from(document.querySelectorAll("a,button,form,[role='button']"));
+      const cands = Array.from(document.querySelectorAll("a,button,form,[role='button'],summary"));
       const match = cands.find((el) => {
         if (wrap.contains(el) || pill.contains(el)) return false;
         const r = el.getBoundingClientRect();
@@ -114,7 +115,7 @@
       const s = (txt || "").toLowerCase();
       if (/(love|humanity|charity|civic|community|donate|welcome)/.test(s)) return 2;
       if (/(gp|syndicate|equity|invest|sponsor|package|stay|membership)/.test(s)) return 1;
-      if (/(ai|agent|starknet|strk|nft|pool|x402|mcp|provider)/.test(s)) return 4;
+      if (/(ai|agent|starknet|strk|nft|pool|x402|mcp|provider|bunker|validator)/.test(s)) return 4;
       if (/(ops|alert|urgent|security|warning)/.test(s)) return 3;
       return 0;
     }
@@ -122,7 +123,7 @@
     let intro = "Hi, I'm your AdValorem guide. Hover over any card and I'll explain it, or tap me to talk.";
     if (host.includes("gp.")) { glyph = "equity"; intro = "Hi! Hover any Syndicate card and I'll explain it, or tap me to apply and book a call."; }
     else if (host.includes("lovehumanity")) { glyph = "heart"; intro = "Welcome to Love of Humanity. Hover any card to learn more, or tap me to support our mission."; }
-    else if (host.includes("starknet")) { glyph = "hex"; intro = "Welcome to AdValorem Starknet. Hover any card to explore STRK staking, civic pools, or NFTs, or tap me to talk."; }
+    else if (host.includes("starknet")) { glyph = "hex"; intro = "Welcome to the Starknet Bunker. Hover any step, pool, or FAQ to see how to delegate STRK or BTC and keep 98% of rewards, or tap me for a guided walkthrough."; }
     else if (host.includes("ai.")) { glyph = "compass"; intro = "Welcome to AI Guy. Hover any service card or tap me to book an AI package."; }
     else if (host.includes("greatlodge")) { glyph = "compass"; intro = "Welcome to Great Lodge. Hover any stay, course, or membership card, or tap me to join."; }
     else if (host.includes("agentnet")) { glyph = "hex"; intro = "Welcome to AgentNet. Hover any card to see how to connect agents and earn, or tap me to talk."; }
@@ -137,17 +138,17 @@
       if (!el || wrap.contains(el) || pill.contains(el)) return null;
       if (el.closest("nav,header,footer,input,select,textarea")) return null;
       let cur = el;
-      for (let i = 0; i < 7 && cur && cur !== document.body && cur !== document.documentElement; i++) {
+      for (let i = 0; i < 8 && cur && cur !== document.body && cur !== document.documentElement; i++) {
         const r = cur.getBoundingClientRect();
         const tag = cur.tagName;
         const cls = String(cur.className || "").toLowerCase();
-        const inSize = r.width >= 130 && r.width <= innerWidth * 0.92 && r.height >= 55 && r.height <= innerHeight * 0.82;
+        const inSize = r.width >= 120 && r.width <= innerWidth * 0.94 && r.height >= 42 && r.height <= innerHeight * 0.85;
         if (inSize) {
-          const isNamed = tag === "ARTICLE" || tag === "LI" ||
-            /card|tile|panel|item|box|step|tier|feature|mission|provider|offer|stat|metric/.test(cls) ||
-            (tag === "A" && r.width >= 140 && r.height >= 65);
+          const isNamed = tag === "ARTICLE" || tag === "LI" || tag === "DETAILS" || tag === "SUMMARY" ||
+            /card|tile|panel|item|box|step|tier|feature|mission|provider|offer|stat|metric|faq|pool|action|bunker|journey/.test(cls) ||
+            ((tag === "A" || tag === "BUTTON") && r.width >= 120 && r.height >= 42);
           if (isNamed) return cur;
-          if ((tag === "DIV" || tag === "SECTION") && cur.querySelector("h2,h3,h4,strong")) {
+          if ((tag === "DIV" || tag === "SECTION") && cur.querySelector("h2,h3,h4,strong,button,a")) {
             const cs = getComputedStyle(cur);
             const hasChrome = (cs.borderWidth && cs.borderWidth !== "0px") ||
               (cs.boxShadow && cs.boxShadow !== "none") ||
@@ -161,10 +162,10 @@
     }
 
     function findVisibleCenterCard() {
-      const cands = Array.from(document.querySelectorAll("article,[class*='card'],[class*='tile'],[class*='panel'],main a,section a,main > div > div")).filter((el) => {
+      const cands = Array.from(document.querySelectorAll("article,details,[class*='card'],[class*='step'],[class*='tile'],[class*='panel'],main a,section a,main > div > div")).filter((el) => {
         if (el.closest("nav,header,footer")) return false;
         const r = el.getBoundingClientRect();
-        return r.width >= 140 && r.width <= innerWidth * 0.9 && r.height >= 65 && r.height < innerHeight * 0.8 && r.top >= 70 && r.bottom <= innerHeight - 70;
+        return r.width >= 130 && r.width <= innerWidth * 0.92 && r.height >= 55 && r.height < innerHeight * 0.82 && r.top >= 70 && r.bottom <= innerHeight - 70;
       });
       if (!cands.length) return null;
       const mid = innerHeight * 0.45;
@@ -194,7 +195,7 @@
     }
 
     async function inspectElement(el) {
-      const titleEl = el.querySelector("h1,h2,h3,h4,.title,strong") || el;
+      const titleEl = el.querySelector("h1,h2,h3,h4,.title,strong,summary") || el;
       const label = (titleEl.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100);
       const snippet = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 280);
       if (!label || label.length < 2) return;
@@ -247,7 +248,7 @@
       lastMouseCheck = now; lastMove = now;
       if (inWelcome || hovering) return;
       const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
-      if (target) targetElement(target, 350);
+      if (target) targetElement(target, 320);
       if (Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
       canvas.classList.remove("sleeping");
       tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + 60));
@@ -400,8 +401,10 @@
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((tr) => tr.stop()); } catch {}
       }
-      if (!localStorage.getItem(VKEY)) {
-        localStorage.setItem(VKEY, "1");
+      let seen = false;
+      try { seen = !!localStorage.getItem(VKEY); } catch {}
+      if (!seen) {
+        try { localStorage.setItem(VKEY, "1"); } catch {}
         inWelcome = true; tx = innerWidth * 0.65; ty = innerHeight * 0.42; x = tx; y = ty;
         canvas.classList.add("welcome"); burstConfetti(tx + 55, ty + 55); showPill(intro);
         const played = await speakText(intro);
@@ -458,6 +461,6 @@
     });
   }
 
-  if (document.body) setTimeout(boot, 350);
-  else document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 350), { once: true });
+  if (document.body) boot();
+  else document.addEventListener("DOMContentLoaded", boot, { once: true });
 })();
