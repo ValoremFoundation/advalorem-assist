@@ -121,9 +121,11 @@ async def chat(request: Request):
     ptxt = (b.get("page_text") or "").strip()
     hist = b.get("history") or []
     if not msg:
-        return {"reply": "I didn't catch that. Tap the orb and speak again.", "glyph": pick_glyph(url, "")}
+        return {"reply": "I didn't catch that. Tap me and speak again.", "glyph": pick_glyph(url, "")}
     sys_p = (
-        "You are the AdValorem voice guide. Reply in 1 to 2 short, crisp spoken sentences (under 25 words). "
+        "You are the live voice guide for AdValorem. The user is speaking to you via microphone (already transcribed to text) "
+        "and your reply will be spoken aloud. NEVER say you cannot hear audio or only read text — if they ask if you can hear them, "
+        "say yes clearly and ask how you can help. Reply in 1 to 2 short, crisp spoken sentences (under 25 words). "
         "Plain text only, no markdown, no bullets, no JSON.\n\n" + pick_ctx(url, ptxt, msg)
     )
     msgs = (
@@ -138,7 +140,7 @@ async def chat(request: Request):
             json={"model": "gpt-oss-120b", "messages": msgs, "max_tokens": 120, "temperature": 0.6},
         )
         r.raise_for_status()
-        reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "I'm here to help guide you."
+        reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "Yes, I can hear you! How can I help?"
     return {"reply": reply, "glyph": pick_glyph(url, msg + " " + reply)}
 
 @app.post("/api/inspect")
@@ -150,9 +152,9 @@ async def inspect(request: Request):
     ctx = pick_ctx(url, snippet, label)
     sys_p = (
         "You are the AdValorem voice guide. In ONE ultra-short spoken sentence (maximum 12 words), "
-        "explain what this concept does for the visitor. Plain text only, no markdown.\n\n" + ctx
+        "explain what this card or subsite does for the visitor. Plain text only, no markdown.\n\n" + ctx
     )
-    user_p = f"Concept title: {label}\nContext: {snippet}"
+    user_p = f"Card title: {label}\nCard details: {snippet}"
     async with httpx.AsyncClient(timeout=15) as c:
         r = await c.post(
             "https://api.cerebras.ai/v1/chat/completions",

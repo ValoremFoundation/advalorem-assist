@@ -1,7 +1,7 @@
 (() => {
-  if (window.__AV_ORB_V12__) return;
-  window.__AV_ORB_V12__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v12_" + location.hostname;
+  if (window.__AV_ORB_V13__) return;
+  window.__AV_ORB_V13__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v13_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -85,8 +85,8 @@
     return 0;
   }
 
-  let intro = "Hi, I'm your AdValorem guide. Scroll to any section and I'll explain it, or tap me anytime to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "Hi, I'm your Syndicate guide. Scroll to any section and I'll explain it, or tap me anytime to talk."; }
+  let intro = "Hi, I'm your AdValorem guide. Hover or scroll to any card and I'll explain it, or tap me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "Hi, I'm your Syndicate guide. Hover or scroll to any card and I'll explain it, or tap me to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -97,25 +97,28 @@
     sz: 1.2 + Math.random() * 1.6, ph: Math.random() * 6
   }));
 
-  function findConceptTarget(el) {
+  // Target ONLY main card titles (h2/h3 inside cards/articles) — never links, nav, header, footer, or random paragraphs
+  function findCardTitle(el) {
     if (!el || wrap.contains(el) || pill.contains(el)) return null;
     if (el.closest("a,button,nav,header,footer,[role='button'],input,select,textarea")) return null;
-    const c = el.closest("h1,h2,h3,p");
-    if (!c || c.closest("a,button,nav,header,footer,[role='button']")) return null;
-    const txt = (c.innerText || "").trim();
-    return txt.length >= 4 && txt.length <= 260 ? c : null;
+    const card = el.closest("article,[class*='card'],[class*='tile'],[class*='panel'],section");
+    if (!card || card.closest("nav,header,footer")) return null;
+    const title = card.querySelector("h2,h3");
+    if (!title || title.closest("a,button,nav,header,footer")) return null;
+    const txt = (title.innerText || "").trim();
+    return txt.length >= 3 && txt.length <= 100 ? title : null;
   }
 
-  function findVisibleCenterConcept() {
-    const cands = Array.from(document.querySelectorAll("h1,h2,h3")).filter((el) => {
+  function findVisibleCenterCardTitle() {
+    const titles = Array.from(document.querySelectorAll("article h2,article h3,[class*='card'] h2,[class*='card'] h3,section h2,section h3")).filter((el) => {
       if (el.closest("a,button,nav,header,footer,[role='button']")) return false;
       const r = el.getBoundingClientRect();
-      return r.width > 40 && r.height > 10 && r.top >= 60 && r.bottom <= innerHeight - 60 && (el.innerText || "").trim().length >= 4;
+      return r.width > 40 && r.height > 10 && r.top >= 80 && r.bottom <= innerHeight - 80 && (el.innerText || "").trim().length >= 3;
     });
-    if (!cands.length) return null;
+    if (!titles.length) return null;
     const mid = innerHeight * 0.45;
-    cands.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
-    return cands[0];
+    titles.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
+    return titles[0];
   }
 
   let tx = innerWidth - 130, ty = innerHeight - 140, x = tx, y = ty;
@@ -140,10 +143,10 @@
   }
 
   async function inspectElement(el) {
-    const label = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
-    const parent = el.closest("section,article,div") || el.parentElement;
-    const snippet = parent ? (parent.innerText || "").replace(/\s+/g, " ").trim().slice(0, 260) : label;
-    if (!label || label.length < 4) return;
+    const label = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100);
+    const card = el.closest("article,[class*='card'],[class*='tile'],[class*='panel'],section") || el.parentElement;
+    const snippet = card ? (card.innerText || "").replace(/\s+/g, " ").trim().slice(0, 260) : label;
+    if (!label || label.length < 3) return;
     moodIdx = pickMoodForText(label + " " + snippet);
     launchSwarm(el);
     if (inspectCache.has(label)) {
@@ -187,13 +190,12 @@
     beam1.setAttribute("d", `M ${ox} ${oy} Q ${(ox + ex) / 2} ${(oy + ey) / 2 - 24} ${ex} ${ey}`);
   }
 
-  // Throttled mousemove (every 100ms) for zero page lag
   document.addEventListener("mousemove", (e) => {
     const now = Date.now();
     if (now - lastMouseCheck < 100) return;
     lastMouseCheck = now; lastMove = now;
     if (inWelcome || hovering) return;
-    const target = findConceptTarget(document.elementFromPoint(e.clientX, e.clientY));
+    const target = findCardTitle(document.elementFromPoint(e.clientX, e.clientY));
     if (target) targetElement(target, 650);
     if (Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
     canvas.classList.remove("sleeping");
@@ -206,7 +208,7 @@
     if (inWelcome || state === "listening") return;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
-      const target = findVisibleCenterConcept();
+      const target = findVisibleCenterCardTitle();
       if (target) targetElement(target, 220);
     }, 800);
   }, { passive: true });
@@ -231,7 +233,6 @@
     ctx.stroke(); ctx.restore();
   }
 
-  // 30fps capped render loop — pauses when tab hidden
   function render(now) {
     requestAnimationFrame(render);
     if (document.hidden || now - lastFrame < 33) return;
@@ -379,7 +380,7 @@
         const sttRes = await fetchRetry(`${API}/api/stt`, { method: "POST", body: fd });
         const txt = ((await sttRes.json()).text || "").trim();
         if (!txt) { showPill("Didn't catch that — tap me to speak."); setState("idle"); return; }
-        showPill(`"${txt}"`);
+        showPill(`Heard: "${txt}"`);
         const chatRes = await fetchRetry(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2200), history })
