@@ -1,7 +1,7 @@
 (() => {
-  if (window.__AV_ORB_V13__) return;
-  window.__AV_ORB_V13__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v13_" + location.hostname;
+  if (window.__AV_ORB_V14__) return;
+  window.__AV_ORB_V14__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v14_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -45,13 +45,24 @@
       sparks.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, w: 5, h: 3, rot: Math.random() * 3, vr: (Math.random() - 0.5) * 0.25, col: colors[i % colors.length], life: 1 });
     }
   }
+
+  // 25 luminous swarming arrows distributed around the perimeter of the card
   function launchSwarm(el) {
     showFx();
     const r = el.getBoundingClientRect();
     const ox = x + 55, oy = y + 55;
-    const pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.right - 6, r.bottom - 6], [r.left + 6, r.bottom - 6], [(r.left + r.right) / 2, r.top - 6]];
-    const cols = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#7dd3fc"];
-    swarm = pts.map((pt, i) => ({ x: ox, y: oy, tx: pt[0], ty: pt[1], col: cols[i % cols.length], life: 1, ph: i * 1.2 }));
+    const cols = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#7dd3fc", "#f472b6"];
+    swarm = [];
+    const total = 25;
+    for (let i = 0; i < total; i++) {
+      const p = i / total;
+      let tx, ty;
+      if (p < 0.25) { tx = r.left + (p / 0.25) * r.width; ty = r.top; }
+      else if (p < 0.5) { tx = r.right; ty = r.top + ((p - 0.25) / 0.25) * r.height; }
+      else if (p < 0.75) { tx = r.right - ((p - 0.5) / 0.25) * r.width; ty = r.bottom; }
+      else { tx = r.left; ty = r.bottom - ((p - 0.75) / 0.25) * r.height; }
+      swarm.push({ x: ox, y: oy, tx, ty, col: cols[i % cols.length], life: 1, ph: i * 0.5 });
+    }
   }
 
   const wrap = document.createElement("div"); wrap.id = "av-wrap";
@@ -85,8 +96,8 @@
     return 0;
   }
 
-  let intro = "Hi, I'm your AdValorem guide. Hover or scroll to any card and I'll explain it, or tap me to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "Hi, I'm your Syndicate guide. Hover or scroll to any card and I'll explain it, or tap me to talk."; }
+  let intro = "Hi, I'm your AdValorem guide. Hover over any card and I'll explain it, or tap me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "Hi, I'm your Syndicate guide. Hover over any card and I'll explain it, or tap me to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -97,28 +108,37 @@
     sz: 1.2 + Math.random() * 1.6, ph: Math.random() * 6
   }));
 
-  // Target ONLY main card titles (h2/h3 inside cards/articles) — never links, nav, header, footer, or random paragraphs
-  function findCardTitle(el) {
+  // Match ALL cards (including the 10 ecosystem cards that are <a> boxes or grid items), while skipping nav/header/footer
+  function findCard(el) {
     if (!el || wrap.contains(el) || pill.contains(el)) return null;
-    if (el.closest("a,button,nav,header,footer,[role='button'],input,select,textarea")) return null;
-    const card = el.closest("article,[class*='card'],[class*='tile'],[class*='panel'],section");
-    if (!card || card.closest("nav,header,footer")) return null;
-    const title = card.querySelector("h2,h3");
-    if (!title || title.closest("a,button,nav,header,footer")) return null;
-    const txt = (title.innerText || "").trim();
-    return txt.length >= 3 && txt.length <= 100 ? title : null;
+    if (el.closest("nav,header,footer,button,input,select,textarea")) return null;
+    let cur = el;
+    for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+      const r = cur.getBoundingClientRect();
+      const tag = cur.tagName;
+      const cls = String(cur.className || "").toLowerCase();
+      const isCardLike =
+        tag === "ARTICLE" ||
+        cls.includes("card") || cls.includes("tile") || cls.includes("panel") || cls.includes("item") ||
+        (tag === "A" && r.width >= 140 && r.height >= 70);
+      if (isCardLike && r.width >= 120 && r.height >= 60 && r.height < innerHeight * 0.85) {
+        return cur.querySelector("h2,h3,h4,.title,strong") || cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
   }
 
-  function findVisibleCenterCardTitle() {
-    const titles = Array.from(document.querySelectorAll("article h2,article h3,[class*='card'] h2,[class*='card'] h3,section h2,section h3")).filter((el) => {
-      if (el.closest("a,button,nav,header,footer,[role='button']")) return false;
+  function findVisibleCenterCard() {
+    const cands = Array.from(document.querySelectorAll("article,[class*='card'],[class*='tile'],main a,section a")).filter((el) => {
+      if (el.closest("nav,header,footer")) return false;
       const r = el.getBoundingClientRect();
-      return r.width > 40 && r.height > 10 && r.top >= 80 && r.bottom <= innerHeight - 80 && (el.innerText || "").trim().length >= 3;
+      return r.width >= 140 && r.height >= 65 && r.height < innerHeight * 0.8 && r.top >= 70 && r.bottom <= innerHeight - 70;
     });
-    if (!titles.length) return null;
+    if (!cands.length) return null;
     const mid = innerHeight * 0.45;
-    titles.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
-    return titles[0];
+    cands.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
+    return cands[0].querySelector("h2,h3,h4,.title,strong") || cands[0];
   }
 
   let tx = innerWidth - 130, ty = innerHeight - 140, x = tx, y = ty;
@@ -144,11 +164,11 @@
 
   async function inspectElement(el) {
     const label = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100);
-    const card = el.closest("article,[class*='card'],[class*='tile'],[class*='panel'],section") || el.parentElement;
+    const card = el.closest("article,[class*='card'],[class*='tile'],a,section") || el.parentElement;
     const snippet = card ? (card.innerText || "").replace(/\s+/g, " ").trim().slice(0, 260) : label;
-    if (!label || label.length < 3) return;
+    if (!label || label.length < 2) return;
     moodIdx = pickMoodForText(label + " " + snippet);
-    launchSwarm(el);
+    launchSwarm(card || el);
     if (inspectCache.has(label)) {
       const s = inspectCache.get(label);
       if (activeEl === el && state !== "listening") { showPill(s); speakText(s); }
@@ -195,8 +215,8 @@
     if (now - lastMouseCheck < 100) return;
     lastMouseCheck = now; lastMove = now;
     if (inWelcome || hovering) return;
-    const target = findCardTitle(document.elementFromPoint(e.clientX, e.clientY));
-    if (target) targetElement(target, 650);
+    const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
+    if (target) targetElement(target, 550);
     if (Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
     canvas.classList.remove("sleeping");
     tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + 60));
@@ -208,7 +228,7 @@
     if (inWelcome || state === "listening") return;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
-      const target = findVisibleCenterCardTitle();
+      const target = findVisibleCenterCard();
       if (target) targetElement(target, 220);
     }, 800);
   }, { passive: true });
@@ -256,12 +276,12 @@
       }
       swarm = swarm.filter((c) => c.life > 0.04);
       for (const c of swarm) {
-        c.x += (c.tx + Math.sin(t * 3 + c.ph) * 5 - c.x) * 0.25;
-        c.y += (c.ty + Math.cos(t * 3 + c.ph) * 5 - c.y) * 0.25;
-        c.life -= 0.016;
+        c.x += (c.tx + Math.sin(t * 3 + c.ph) * 5 - c.x) * 0.24;
+        c.y += (c.ty + Math.cos(t * 3 + c.ph) * 5 - c.y) * 0.24;
+        c.life -= 0.015;
         fxCtx.save(); fxCtx.translate(c.x, c.y);
         fxCtx.globalAlpha = Math.min(0.95, c.life * 1.4); fxCtx.fillStyle = c.col;
-        fxCtx.beginPath(); fxCtx.moveTo(0, 0); fxCtx.lineTo(11, 4); fxCtx.lineTo(5, 6); fxCtx.lineTo(3, 12); fxCtx.closePath();
+        fxCtx.beginPath(); fxCtx.moveTo(0, 0); fxCtx.lineTo(10, 4); fxCtx.lineTo(5, 6); fxCtx.lineTo(3, 11); fxCtx.closePath();
         fxCtx.fill(); fxCtx.restore();
       }
       if (!sparks.length && !swarm.length) { fxCtx.clearRect(0, 0, fx.width, fx.height); fx.style.display = "none"; }

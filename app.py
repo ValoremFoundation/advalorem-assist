@@ -125,7 +125,7 @@ async def chat(request: Request):
     sys_p = (
         "You are the live voice guide for AdValorem. The user is speaking to you via microphone (already transcribed to text) "
         "and your reply will be spoken aloud. NEVER say you cannot hear audio or only read text — if they ask if you can hear them, "
-        "say yes clearly and ask how you can help. Reply in 1 to 2 short, crisp spoken sentences (under 25 words). "
+        "say yes clearly and ask how you can help. Reply in 1 to 2 short, complete spoken sentences (under 25 words). "
         "Plain text only, no markdown, no bullets, no JSON.\n\n" + pick_ctx(url, ptxt, msg)
     )
     msgs = (
@@ -137,7 +137,7 @@ async def chat(request: Request):
         r = await c.post(
             "https://api.cerebras.ai/v1/chat/completions",
             headers={"Authorization": f"Bearer {CEREBRAS_KEY}"},
-            json={"model": "gpt-oss-120b", "messages": msgs, "max_tokens": 120, "temperature": 0.6},
+            json={"model": "gpt-oss-120b", "messages": msgs, "max_tokens": 600, "temperature": 0.6},
         )
         r.raise_for_status()
         reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "Yes, I can hear you! How can I help?"
@@ -151,7 +151,7 @@ async def inspect(request: Request):
     url = (b.get("page_url") or "").strip()
     ctx = pick_ctx(url, snippet, label)
     sys_p = (
-        "You are the AdValorem voice guide. In ONE ultra-short spoken sentence (maximum 12 words), "
+        "You are the AdValorem voice guide. In ONE complete, punchy spoken sentence (maximum 14 words), "
         "explain what this card or subsite does for the visitor. Plain text only, no markdown.\n\n" + ctx
     )
     user_p = f"Card title: {label}\nCard details: {snippet}"
@@ -162,7 +162,7 @@ async def inspect(request: Request):
             json={
                 "model": "gpt-oss-120b",
                 "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
-                "max_tokens": 60,
+                "max_tokens": 350,
                 "temperature": 0.5,
             },
         )
