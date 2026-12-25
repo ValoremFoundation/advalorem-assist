@@ -1,25 +1,28 @@
 (() => {
   const host = location.hostname.toLowerCase();
-  if (host.includes("market.") || window.__AV_ORB_V17__) return;
-  window.__AV_ORB_V17__ = true;
+  if (host.includes("market.") || window.__AV_ORB_V18__) return;
+  window.__AV_ORB_V18__ = true;
 
   function boot() {
     if (!document.body) return;
-    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v17_" + host;
+    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v18_" + host;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let history = [];
     try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
     const st = document.createElement("style");
     st.textContent = `
       #av-wrap{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-      #av-canvas{width:110px;height:110px;cursor:pointer;pointer-events:auto;display:block;transition:transform .4s ease}
+      #av-canvas{width:110px;height:110px;cursor:pointer;pointer-events:auto;display:block;transition:transform .4s ease;border-radius:50%}
+      #av-canvas:focus-visible{outline:3px solid #38bdf8;outline-offset:4px}
       #av-canvas.welcome{transform:scale(1.45)}
       #av-canvas.sleeping{opacity:.65;transform:scale(.9)}
-      #av-pill{position:fixed;z-index:2147483647;max-width:min(275px,calc(100vw - 28px));background:rgba(8,13,26,.94);color:#f8fafc;
-        border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:8px 11px;font-size:12px;line-height:1.38;
-        box-shadow:0 10px 26px rgba(0,0,0,.42);display:none;pointer-events:auto}
+      #av-pill{position:fixed;z-index:2147483647;max-width:min(275px,calc(100vw - 28px));background:#080d1a;color:#f8fafc;
+        border:1px solid rgba(148,163,184,.45);border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.4;
+        box-shadow:0 10px 26px rgba(0,0,0,.48);display:none;pointer-events:auto}
       #av-pill.show{display:block}
-      #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+      #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:4px}
+      #av-pill-x:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
       #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh;display:none}
       #av-fx{z-index:2147483646}
       .av-hl{outline:2px solid rgba(56,189,248,.85)!important;outline-offset:4px!important}
@@ -29,19 +32,22 @@
     const svgNS = "http://www.w3.org/2000/svg";
     const overlay = document.createElementNS(svgNS, "svg");
     overlay.id = "av-overlay";
+    overlay.setAttribute("aria-hidden", "true");
     overlay.innerHTML = `<defs><marker id="av-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="rgba(125,211,252,0.9)"/></marker></defs><path id="av-path-1" fill="none" stroke="rgba(56,189,248,0.8)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#av-arr)"/>`;
     document.body.appendChild(overlay);
     const beam1 = overlay.querySelector("#av-path-1");
 
     const fx = document.createElement("canvas"); fx.id = "av-fx";
+    fx.setAttribute("aria-hidden", "true");
     fx.width = innerWidth; fx.height = innerHeight;
     document.body.appendChild(fx);
     const fxCtx = fx.getContext("2d");
     addEventListener("resize", () => { fx.width = innerWidth; fx.height = innerHeight; });
 
     let sparks = [], swarm = [];
-    function showFx() { fx.style.display = "block"; }
+    function showFx() { if (!reducedMotion) fx.style.display = "block"; }
     function burstConfetti(bx, by) {
+      if (reducedMotion) return;
       showFx();
       const colors = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#f472b6", "#ffffff"];
       for (let i = 0; i < 42; i++) {
@@ -51,6 +57,7 @@
     }
 
     function launchSwarm(el) {
+      if (reducedMotion) return;
       showFx();
       const r = el.getBoundingClientRect();
       const ox = x + 55, oy = y + 55;
@@ -79,7 +86,7 @@
         return re.test((el.innerText || "") + " " + (el.getAttribute("href") || "") + " " + (el.getAttribute("aria-label") || ""));
       });
       if (match) {
-        match.scrollIntoView({ behavior: "smooth", block: "center" });
+        match.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
         setTimeout(() => {
           clearHighlight();
           activeEl = match;
@@ -92,12 +99,18 @@
 
     const wrap = document.createElement("div"); wrap.id = "av-wrap";
     const canvas = document.createElement("canvas"); canvas.id = "av-canvas";
-    canvas.width = 160; canvas.height = 160; canvas.title = "Click to talk";
+    canvas.width = 160; canvas.height = 160;
+    canvas.setAttribute("role", "button");
+    canvas.setAttribute("tabindex", "0");
+    canvas.setAttribute("aria-label", "AdValorem voice guide. Press Enter or click to speak.");
+    canvas.title = "Click or press Enter to talk";
     wrap.appendChild(canvas); document.body.appendChild(wrap);
     const ctx = canvas.getContext("2d");
 
     const pill = document.createElement("div"); pill.id = "av-pill";
-    pill.innerHTML = `<button id="av-pill-x">×</button><span id="av-pill-t"></span>`;
+    pill.setAttribute("role", "status");
+    pill.setAttribute("aria-live", "polite");
+    pill.innerHTML = `<button id="av-pill-x" type="button" aria-label="Close voice guide caption">×</button><span id="av-pill-t"></span>`;
     document.body.appendChild(pill);
     const pillT = pill.querySelector("#av-pill-t");
     pill.querySelector("#av-pill-x").onclick = () => pill.classList.remove("show");
@@ -249,7 +262,7 @@
       if (inWelcome || hovering) return;
       const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
       if (target) targetElement(target, 320);
-      if (Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
+      if (reducedMotion || Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
       canvas.classList.remove("sleeping");
       tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + 60));
       ty = Math.min(innerHeight - 134, Math.max(12, e.clientY + 52));
@@ -264,6 +277,10 @@
         if (target) targetElement(target, 220);
       }, 800);
     }, { passive: true });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { pill.classList.remove("show"); clearHighlight(); if (audio) { audio.pause(); audio = null; } }
+    });
 
     function posPill() {
       if (!pill.classList.contains("show")) return;
@@ -291,7 +308,9 @@
       lastFrame = now;
 
       const mood = MOODS[moodIdx];
-      t += (state === "thinking" ? 0.11 : state === "speaking" ? 0.09 : state === "listening" ? 0.06 : 0.035) * mood.speed;
+      if (!reducedMotion) {
+        t += (state === "thinking" ? 0.11 : state === "speaking" ? 0.09 : state === "listening" ? 0.06 : 0.035) * mood.speed;
+      }
       x += (tx - x) * 0.1; y += (ty - y) * 0.1;
       wrap.style.transform = `translate3d(${x | 0}px,${y | 0}px,0)`;
       if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
@@ -367,7 +386,7 @@
       drawGlyph(cx, cy, Math.min(0.85, glyphDepth + Math.sin(t * 2) * 0.08));
 
       for (const p of particles) {
-        p.a += p.sp * mood.speed * (state === "thinking" ? 2.4 : 1);
+        if (!reducedMotion) p.a += p.sp * mood.speed * (state === "thinking" ? 2.4 : 1);
         const pr = p.r + Math.sin(t * 2 + p.ph) * 4;
         ctx.fillStyle = `rgba(220,255,248,${0.4 + 0.35 * Math.sin(t * 3 + p.ph)})`;
         ctx.beginPath(); ctx.arc(cx + Math.cos(p.a) * pr, cy + Math.sin(p.a) * pr, p.sz, 0, Math.PI * 2); ctx.fill();
@@ -454,10 +473,14 @@
       timer = setTimeout(stopRec, 12000);
     }
 
-    canvas.addEventListener("click", (e) => {
+    function toggleTalk(e) {
       e.stopPropagation();
       if (state === "listening") stopRec();
       else { if (audio) { audio.pause(); audio = null; } listen(); }
+    }
+    canvas.addEventListener("click", toggleTalk);
+    canvas.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTalk(e); }
     });
   }
 
