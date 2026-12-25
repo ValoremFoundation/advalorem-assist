@@ -38,7 +38,7 @@ async def global_exc(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"error": str(exc)})
 
 def pick_ctx(url: str, page_text: str, msg: str) -> str:
-    parts = [f"Current page ({url}):\n{page_text[:3000]}"] if page_text else []
+    parts = [f"Current page ({url}):\n{page_text[:2500]}"] if page_text else []
     q = (url + " " + msg).lower()
     words = re.findall(r"[a-z0-9]{3,}", q)
     scored = sorted(
@@ -47,9 +47,9 @@ def pick_ctx(url: str, page_text: str, msg: str) -> str:
         + (10 if url and url.lower().rstrip("/") in str(i.get("url", "")).lower() else 0),
         reverse=True,
     )
-    for item in scored[:3]:
-        parts.append(f"Site ({item.get('url')}):\n{str(item.get('text') or '')[:1800]}")
-    return "\n\n".join(parts)[:6500]
+    for item in scored[:2]:
+        parts.append(f"Site ({item.get('url')}):\n{str(item.get('text') or '')[:1400]}")
+    return "\n\n".join(parts)[:5000]
 
 def pick_glyph(url: str, text: str) -> str:
     s = (url + " " + text).lower()
@@ -123,19 +123,19 @@ async def chat(request: Request):
     if not msg:
         return {"reply": "I didn't catch that. Click the orb and speak again.", "glyph": pick_glyph(url, "")}
     sys_p = (
-        "You are the AdValorem voice guide. Reply in 2 to 3 natural spoken sentences. "
+        "You are the AdValorem voice guide. Reply in 1 to 2 crisp, natural spoken sentences (under 35 words). "
         "Plain text only, no markdown, no bullets, no JSON.\n\n" + pick_ctx(url, ptxt, msg)
     )
     msgs = (
         [{"role": "system", "content": sys_p}]
-        + [{"role": h["role"], "content": h["content"][:400]} for h in hist[-6:] if h.get("role") in ("user", "assistant")]
+        + [{"role": h["role"], "content": h["content"][:300]} for h in hist[-6:] if h.get("role") in ("user", "assistant")]
         + [{"role": "user", "content": msg}]
     )
-    async with httpx.AsyncClient(timeout=30) as c:
+    async with httpx.AsyncClient(timeout=20) as c:
         r = await c.post(
             "https://api.cerebras.ai/v1/chat/completions",
             headers={"Authorization": f"Bearer {CEREBRAS_KEY}"},
-            json={"model": "gpt-oss-120b", "messages": msgs, "max_tokens": 1024, "temperature": 0.6},
+            json={"model": "gpt-oss-120b", "messages": msgs, "max_tokens": 160, "temperature": 0.6},
         )
         r.raise_for_status()
         reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "I'm here to help guide you."
@@ -144,25 +144,24 @@ async def chat(request: Request):
 @app.post("/api/inspect")
 async def inspect(request: Request):
     b = await request.json()
-    label = (b.get("label") or "").strip()[:200]
-    href = (b.get("href") or "").strip()[:300]
+    label = (b.get("label") or "").strip()[:160]
+    href = (b.get("href") or "").strip()[:260]
     url = (b.get("page_url") or "").strip()
     ptxt = (b.get("page_text") or "").strip()
     ctx = pick_ctx(href or url, ptxt, label + " " + href)
     sys_p = (
-        "You are the AdValorem proactive site guide. The visitor is hovering over an element on the page. "
-        "Explain in 1 to 2 crisp, warm, practical sentences what this section or subsite does and how it benefits them. "
-        "Plain text only, no markdown, no JSON.\n\n" + ctx
+        "You are the AdValorem voice guide. In ONE short, punchy spoken sentence (maximum 18 words), "
+        "tell the visitor what this hovered item or subsite does for them. Plain text only, no markdown.\n\n" + ctx
     )
-    user_p = f"Element text: {label}\nLink target: {href or 'same page'}\nCurrent page: {url}"
-    async with httpx.AsyncClient(timeout=20) as c:
+    user_p = f"Hovered item: {label}\nLink: {href or 'same page'}"
+    async with httpx.AsyncClient(timeout=15) as c:
         r = await c.post(
             "https://api.cerebras.ai/v1/chat/completions",
             headers={"Authorization": f"Bearer {CEREBRAS_KEY}"},
             json={
                 "model": "gpt-oss-120b",
                 "messages": [{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
-                "max_tokens": 512,
+                "max_tokens": 80,
                 "temperature": 0.5,
             },
         )
@@ -172,8 +171,8 @@ async def inspect(request: Request):
 
 @app.post("/api/tts")
 async def tts(request: Request):
-    text = clean((await request.json()).get("text") or "")[:600]
+    text = clean((await request.json()).get("text") or "")[:400]
     if not text:
         return Response(content=b"", media_type="audio/mpeg")
-    chunks = [c["data"] async for c in edge_tts.Communicate(text, voice="en-US-AriaNeural").stream() if c["type"] == "audio"]
+    chunks = [c["data"] async for c in edge_tts.Communicate(text, voice="en-US-AriaNeural", rate="+14%").stream() if c["type"] == "audio"]
     return Response(content=b"".join(chunks), media_type="audio/mpeg")

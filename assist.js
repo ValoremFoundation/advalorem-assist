@@ -1,7 +1,7 @@
 (() => {
-  if (window.__AV_ORB_V8__) return;
-  window.__AV_ORB_V8__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v8_" + location.hostname;
+  if (window.__AV_ORB_V9__) return;
+  window.__AV_ORB_V9__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v9_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -14,11 +14,11 @@
     #av-ctrl{display:flex;gap:6px;margin-top:-10px;pointer-events:auto;background:rgba(8,13,26,.8);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:4px 8px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
     .av-btn{background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:13px;line-height:1;padding:3px 6px;border-radius:999px;transition:background .2s,color .2s}
     .av-btn:hover,.av-btn.on{background:rgba(56,189,248,.22);color:#fff}
-    #av-pill{position:fixed;z-index:2147483647;max-width:min(340px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
-      border:1px solid rgba(148,163,184,.32);border-radius:16px;padding:11px 14px;font-size:13px;line-height:1.45;
+    #av-pill{position:fixed;z-index:2147483647;max-width:min(280px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
+      border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.4;
       box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);display:none;pointer-events:auto}
     #av-pill.show{display:block}
-    #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+    #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
     #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh}
     #av-fx{z-index:2147483646}
     .av-hl{outline:2px solid rgba(56,189,248,.78)!important;outline-offset:4px!important;box-shadow:0 0 24px rgba(56,189,248,.35)!important;transition:outline .2s,box-shadow .2s!important}
@@ -41,7 +41,6 @@
   document.body.appendChild(overlay);
   const beam1 = overlay.querySelector("#av-path-1"), beam2 = overlay.querySelector("#av-path-2");
 
-  // Fullscreen FX canvas: confetti burst + swarming mini-cursors
   const fx = document.createElement("canvas"); fx.id = "av-fx";
   fx.width = innerWidth; fx.height = innerHeight;
   document.body.appendChild(fx);
@@ -66,17 +65,12 @@
     const r = el.getBoundingClientRect();
     const ox = x + 58, oy = y + 58;
     const targets = [
-      [r.left + 8, r.top + 8],
-      [r.right - 8, r.top + 8],
-      [r.right - 8, r.bottom - 8],
-      [r.left + 8, r.bottom - 8],
+      [r.left + 8, r.top + 8], [r.right - 8, r.top + 8],
+      [r.right - 8, r.bottom - 8], [r.left + 8, r.bottom - 8],
       [(r.left + r.right) / 2, r.top - 6]
     ];
     const cols = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#7dd3fc"];
-    swarm = targets.map((pt, i) => ({
-      x: ox, y: oy, tx: pt[0], ty: pt[1], col: cols[i % cols.length],
-      life: 1, ph: i * 1.2
-    }));
+    swarm = targets.map((pt, i) => ({ x: ox, y: oy, tx: pt[0], ty: pt[1], col: cols[i % cols.length], life: 1, ph: i * 1.2 }));
   }
 
   const wrap = document.createElement("div"); wrap.id = "av-wrap";
@@ -103,8 +97,8 @@
     { name: "Constellation", shape: "constellation", pal: ["rgba(168,85,247,0.56)", "rgba(56,189,248,0.3)", "rgba(139,92,246,0)"], speed: 1.1 }
   ];
 
-  let intro = "You can talk to me like a normal person — hover over anything here and I'll swarm in to explain what it does for you, or click me to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "You can talk to me like a normal person — hover over anything on the Syndicate page and I'll explain how it works, or click me to talk."; }
+  let intro = "Hover over anything here and I'll swarm in and tell you what it does, or click me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "Hover over anything on the Syndicate page and I'll tell you how it works, or click me to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -121,7 +115,7 @@
 
   let tx = innerWidth - 138, ty = innerHeight - 158, x = tx, y = ty;
   let lastMove = Date.now(), state = "idle", inWelcome = false, hovering = false, guideOn = true, t = 0;
-  let activeEl = null, lastTarget = null, dwellTimer = null;
+  let activeEl = null, lastTarget = null, dwellTimer = null, speakToken = 0;
   const inspectCache = new Map();
 
   wrap.addEventListener("mouseenter", () => { hovering = true; });
@@ -135,32 +129,35 @@
   }
 
   async function inspectElement(el) {
-    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
     const href = el.getAttribute("href") || (el.closest("a") ? el.closest("a").getAttribute("href") : "") || "";
     if (!label || label.length < 3) return;
     const key = label + "|" + href;
     launchSwarm(el);
     if (inspectCache.has(key)) {
-      if (activeEl === el && state === "idle") showPill(inspectCache.get(key));
+      const s = inspectCache.get(key);
+      if (activeEl === el && state !== "listening") { showPill(s); speakText(s); }
       return;
     }
-    showPill(`Inspecting "${label.slice(0, 48)}"…`);
     try {
       const res = await fetch(`${API}/api/inspect`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label, href, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2500) })
+        body: JSON.stringify({ label, href, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2000) })
       });
       const data = await res.json();
       if (data.summary) {
         inspectCache.set(key, data.summary);
         if (data.glyph) { glyph = data.glyph; glyphDepth = Math.min(0.85, glyphDepth + 0.08); }
-        if (activeEl === el && state === "idle") showPill(data.summary);
+        if (activeEl === el && state !== "listening") {
+          showPill(data.summary);
+          speakText(data.summary);
+        }
       }
     } catch {}
   }
 
   function updateBeam() {
-    if (!guideOn || !activeEl || state !== "idle") { beam1.setAttribute("d", ""); beam2.setAttribute("d", ""); return; }
+    if (!guideOn || !activeEl || state === "listening") { beam1.setAttribute("d", ""); beam2.setAttribute("d", ""); return; }
     const r = activeEl.getBoundingClientRect();
     const ox = x + 58, oy = y + 58;
     const ex = Math.max(r.left, Math.min(r.right, ox)), ey = Math.max(r.top, Math.min(r.bottom, oy));
@@ -179,8 +176,8 @@
         clearHighlight();
         activeEl = target; lastTarget = target;
         target.classList.add("av-hl");
-        if (state === "idle") {
-          dwellTimer = setTimeout(() => { if (activeEl === target && state === "idle") inspectElement(target); }, 700);
+        if (state !== "listening" && state !== "thinking") {
+          dwellTimer = setTimeout(() => { if (activeEl === target && state !== "listening") inspectElement(target); }, 450);
         }
       }
       const cx = x + 58, cy = y + 58;
@@ -193,7 +190,7 @@
 
   function posPill() {
     if (!pill.classList.contains("show")) return;
-    const pw = pill.offsetWidth || 280, ph = pill.offsetHeight || 60;
+    const pw = pill.offsetWidth || 260, ph = pill.offsetHeight || 52;
     let px = x - pw - 10; if (px < 12) px = x + 124;
     px = Math.max(12, Math.min(innerWidth - pw - 12, px));
     let py = Math.max(12, Math.min(innerHeight - ph - 12, y + 14));
@@ -219,7 +216,6 @@
     if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
     posPill(); updateBeam();
 
-    // Render confetti + swarming mini-cursors
     if (sparks.length || swarm.length) {
       fxCtx.clearRect(0, 0, fx.width, fx.height);
       sparks = sparks.filter((s) => s.life > 0.02);
@@ -231,8 +227,8 @@
       }
       swarm = swarm.filter((c) => c.life > 0.03);
       for (const c of swarm) {
-        c.x += (c.tx + Math.sin(t * 4 + c.ph) * 6 - c.x) * 0.14;
-        c.y += (c.ty + Math.cos(t * 4 + c.ph) * 6 - c.y) * 0.14;
+        c.x += (c.tx + Math.sin(t * 4 + c.ph) * 6 - c.x) * 0.16;
+        c.y += (c.ty + Math.cos(t * 4 + c.ph) * 6 - c.y) * 0.16;
         c.life -= 0.008;
         fxCtx.save(); fxCtx.translate(c.x, c.y);
         fxCtx.globalAlpha = Math.min(0.95, c.life * 1.4);
@@ -314,18 +310,21 @@
   let rec = null, chunks = [], stream = null, audio = null, timer = null;
 
   async function speakText(text) {
+    const myTok = ++speakToken;
+    if (audio) { audio.pause(); audio = null; }
     try {
       const ab = await (await fetch(`${API}/api/tts`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
       })).blob();
+      if (myTok !== speakToken) return false;
       if (ab.size > 0) {
-        const u = URL.createObjectURL(ab); audio = new Audio(u); setState("speaking");
-        audio.onended = () => { setState("idle"); URL.revokeObjectURL(u); };
-        audio.onerror = () => setState("idle");
+        const u = URL.createObjectURL(ab); audio = new Audio(u); audio.playbackRate = 1.06; setState("speaking");
+        audio.onended = () => { if (myTok === speakToken) setState("idle"); URL.revokeObjectURL(u); };
+        audio.onerror = () => { if (myTok === speakToken) setState("idle"); };
         await audio.play(); return true;
       }
     } catch {}
-    setState("idle"); return false;
+    if (myTok === speakToken) setState("idle"); return false;
   }
 
   async function initWelcome() {
@@ -358,6 +357,7 @@
 
   async function listen() {
     inWelcome = false; canvas.classList.remove("welcome"); clearHighlight();
+    speakToken++;
     if (audio) { audio.pause(); audio = null; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch { showPill("Allow microphone access in your browser, then click the orb."); setState("idle"); return; }
@@ -377,7 +377,7 @@
         showPill(`"${txt}"`);
         const chatRes = await fetch(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3500), history })
+          body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3000), history })
         });
         const cd = await chatRes.json();
         const reply = cd.reply || cd.error || "Sorry, something went wrong.";
@@ -402,7 +402,7 @@
     e.stopPropagation(); guideOn = !guideOn;
     e.currentTarget.classList.toggle("on", guideOn);
     if (!guideOn) { clearHighlight(); tx = innerWidth - 138; ty = innerHeight - 158; showPill("Parked in corner — click 🧭 anytime to resume live guide."); }
-    else showPill("Live guide active — hover over any section to swarm & explain.");
+    else showPill("Live guide active — hover over any section to swarm & hear what it does.");
   });
   ctrl.querySelector("#av-b-form").addEventListener("click", (e) => {
     e.stopPropagation(); moodIdx = (moodIdx + 1) % MOODS.length;
