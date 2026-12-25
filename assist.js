@@ -1,44 +1,72 @@
 (() => {
-  if (window.__AV_ORB_V2__) return;
-  window.__AV_ORB_V2__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_" + location.hostname;
+  if (window.__AV_ORB_V7__) return;
+  window.__AV_ORB_V7__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v7_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
   const st = document.createElement("style");
   st.textContent = `
-    #av-wrap{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    #av-orb{width:68px;height:68px;border-radius:50%;cursor:pointer;pointer-events:auto;border:none;padding:0;display:flex;align-items:center;justify-content:center;
-      background:radial-gradient(circle at 32% 30%,#a5f3fc 0%,#3b82f6 42%,#1e1b4b 100%);
-      box-shadow:0 0 26px rgba(59,130,246,.6),inset 0 0 18px rgba(255,255,255,.38);transition:transform .45s ease,box-shadow .35s ease,opacity .4s ease}
-    #av-orb.welcome{transform:scale(1.45);box-shadow:0 0 55px rgba(125,211,252,.95),0 0 95px rgba(139,92,246,.65),inset 0 0 26px rgba(255,255,255,.65)}
-    #av-orb.sleeping{opacity:.7;transform:scale(.92)}
-    #av-orb.listening{box-shadow:0 0 38px rgba(56,189,248,.95),0 0 70px rgba(168,85,247,.6);animation:avP 1.1s infinite ease-in-out}
-    #av-orb.thinking{box-shadow:0 0 34px rgba(168,85,247,.9);animation:avS 1.6s infinite linear}
-    #av-orb.speaking{box-shadow:0 0 38px rgba(52,211,153,.95);animation:avP .85s infinite ease-in-out}
-    @keyframes avP{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-    @keyframes avS{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
-    #av-glyph{width:34px;height:34px;opacity:.85;pointer-events:none}
-    #av-pill{position:fixed;z-index:2147483647;max-width:min(330px,calc(100vw - 28px));background:rgba(10,16,32,.92);color:#f8fafc;
-      border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.45;
-      box-shadow:0 12px 32px rgba(0,0,0,.42);backdrop-filter:blur(12px);display:none;pointer-events:auto}
+    #av-wrap{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center}
+    #av-canvas{width:116px;height:116px;cursor:pointer;pointer-events:auto;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+    #av-canvas.welcome{transform:scale(1.5)}
+    #av-canvas.sleeping{opacity:.68;transform:scale(.9)}
+    #av-ctrl{display:flex;gap:6px;margin-top:-10px;pointer-events:auto;background:rgba(8,13,26,.8);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:4px 8px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+    .av-btn{background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:13px;line-height:1;padding:3px 6px;border-radius:999px;transition:background .2s,color .2s}
+    .av-btn:hover,.av-btn.on{background:rgba(56,189,248,.22);color:#fff}
+    #av-pill{position:fixed;z-index:2147483647;max-width:min(330px,calc(100vw - 28px));background:rgba(8,13,26,.92);color:#f8fafc;
+      border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.45;
+      box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);display:none;pointer-events:auto}
     #av-pill.show{display:block}
     #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+    #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh}
+    #av-fx{z-index:2147483646}
+    .av-hl{outline:2px solid rgba(56,189,248,.75)!important;outline-offset:4px!important;box-shadow:0 0 22px rgba(56,189,248,.35)!important;transition:outline .2s,box-shadow .2s!important}
   `;
   document.head.appendChild(st);
 
-  const G = {
-    compass: '<circle cx="12" cy="12" r="9" stroke="white" stroke-width="1.5" fill="none"/><polygon points="12,5 14.5,12 12,19 9.5,12" fill="white" opacity=".88"/>',
-    equity: '<path d="M4 17l5-5 4 4 7-9" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="20" cy="7" r="2" fill="white"/>',
-    vault: '<rect x="4" y="5" width="16" height="14" rx="3" stroke="white" stroke-width="1.6" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5" fill="none"/>',
-    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" stroke="white" stroke-width="1.6" fill="none"/>',
-    hex: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" stroke="white" stroke-width="1.6" fill="none"/>'
-  };
+  const svgNS = "http://www.w3.org/2000/svg";
+  const overlay = document.createElementNS(svgNS, "svg");
+  overlay.id = "av-overlay";
+  overlay.innerHTML = `<defs>
+    <marker id="av-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="rgba(125,211,252,0.9)"/>
+    </marker>
+    <linearGradient id="av-beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="rgba(52,211,153,0.15)"/>
+      <stop offset="60%" stop-color="rgba(56,189,248,0.85)"/>
+      <stop offset="100%" stop-color="rgba(168,85,247,0.95)"/>
+    </linearGradient>
+  </defs><path id="av-path-1" fill="none" stroke="url(#av-beam)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#av-arr)"/><path id="av-path-2" fill="none" stroke="rgba(168,85,247,0.35)" stroke-width="1.2" stroke-dasharray="3 5"/>`;
+  document.body.appendChild(overlay);
+  const beam1 = overlay.querySelector("#av-path-1"), beam2 = overlay.querySelector("#av-path-2");
+
+  const fx = document.createElement("canvas"); fx.id = "av-fx";
+  fx.width = innerWidth; fx.height = innerHeight;
+  document.body.appendChild(fx);
+  const fxCtx = fx.getContext("2d");
+  addEventListener("resize", () => { fx.width = innerWidth; fx.height = innerHeight; });
+  let sparks = [];
+  function burstConfetti(bx, by) {
+    const colors = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#f472b6", "#ffffff"];
+    for (let i = 0; i < 65; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 8.5;
+      sparks.push({
+        x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+        w: 4 + Math.random() * 6, h: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.25,
+        col: colors[i % colors.length], life: 1
+      });
+    }
+  }
 
   const wrap = document.createElement("div"); wrap.id = "av-wrap";
-  const orb = document.createElement("button"); orb.id = "av-orb"; orb.title = "Click to speak";
-  orb.innerHTML = `<svg id="av-glyph" viewBox="0 0 24 24">${G.compass}</svg>`;
-  wrap.appendChild(orb); document.body.appendChild(wrap);
+  const canvas = document.createElement("canvas"); canvas.id = "av-canvas";
+  canvas.width = 232; canvas.height = 232; canvas.title = "Click to talk";
+  const ctrl = document.createElement("div"); ctrl.id = "av-ctrl";
+  ctrl.innerHTML = `<button class="av-btn" id="av-b-mic" title="Talk">🎙️</button><button class="av-btn on" id="av-b-guide" title="Toggle live guide">🧭</button><button class="av-btn" id="av-b-form" title="Shift mood & form">✦</button>`;
+  wrap.appendChild(canvas); wrap.appendChild(ctrl); document.body.appendChild(wrap);
+  const ctx = canvas.getContext("2d");
 
   const pill = document.createElement("div"); pill.id = "av-pill";
   pill.innerHTML = `<button id="av-pill-x">×</button><span id="av-pill-t"></span>`;
@@ -46,63 +74,237 @@
   const pillT = pill.querySelector("#av-pill-t");
   pill.querySelector("#av-pill-x").onclick = () => pill.classList.remove("show");
 
-  const setGlyph = (n) => { const g = orb.querySelector("#av-glyph"); if (g && G[n]) g.innerHTML = G[n]; };
   const host = location.hostname.toLowerCase();
-  let intro = "You can talk to me like a normal person — just tell me what you're looking for across Ad Valorem's four paths, and I'll guide the way.";
-  if (host.includes("gp.")) { setGlyph("equity"); intro = "You can talk to me like a normal person — ask me anything about the AdValorem Syndicate and how it works, and I'll guide the way."; }
-  else if (host.includes("market")) setGlyph("vault");
-  else if (host.includes("lovehumanity")) setGlyph("heart");
-  else if (host.includes("starknet")) setGlyph("hex");
+  let glyph = "compass", glyphDepth = 0.35, moodIdx = 0;
+  const MOODS = [
+    { name: "Ethereal", shape: "nebula", pal: ["rgba(52,211,153,0.48)", "rgba(56,189,248,0.24)", "rgba(16,185,129,0)"], speed: 1.0 },
+    { name: "Curious Square", shape: "square", pal: ["rgba(96,165,250,0.55)", "rgba(129,140,248,0.3)", "rgba(59,130,246,0)"], speed: 0.9 },
+    { name: "Happy", shape: "happy", pal: ["rgba(250,204,21,0.6)", "rgba(52,211,153,0.34)", "rgba(250,204,21,0)"], speed: 1.45 },
+    { name: "Fierce", shape: "angry", pal: ["rgba(248,113,113,0.65)", "rgba(251,146,60,0.36)", "rgba(239,68,68,0)"], speed: 2.1 },
+    { name: "Constellation", shape: "constellation", pal: ["rgba(168,85,247,0.56)", "rgba(56,189,248,0.3)", "rgba(139,92,246,0)"], speed: 1.1 }
+  ];
 
-  let tx = innerWidth - 96, ty = innerHeight - 96, x = tx, y = ty, lastMove = Date.now(), state = "idle", inWelcome = false;
+  let intro = "You can talk to me like a normal person — move your cursor over anything here and I'll map it out, or click me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "You can talk to me like a normal person — hover over anything on the Syndicate page and I'll map it out, or click me to talk."; }
+  else if (host.includes("market")) glyph = "vault";
+  else if (host.includes("lovehumanity")) glyph = "heart";
+  else if (host.includes("starknet")) glyph = "hex";
+
+  const particles = Array.from({ length: 30 }, (_, i) => ({
+    a: (i / 30) * Math.PI * 2, r: 28 + Math.random() * 54,
+    sp: (0.004 + Math.random() * 0.012) * (i % 2 ? 1 : -1),
+    sz: 1.2 + Math.random() * 2.2, ph: Math.random() * Math.PI * 2
+  }));
+
+  setInterval(() => {
+    if (state === "idle" && !inWelcome && Math.random() < 0.35) moodIdx = (moodIdx + 1) % MOODS.length;
+  }, 16000);
+
+  let tx = innerWidth - 138, ty = innerHeight - 158, x = tx, y = ty;
+  let lastMove = Date.now(), state = "idle", inWelcome = false, hovering = false, guideOn = true, t = 0;
+  let activeEl = null, lastTarget = null;
+
+  wrap.addEventListener("mouseenter", () => { hovering = true; });
+  wrap.addEventListener("mouseleave", () => { hovering = false; });
+
+  function clearHighlight() {
+    if (activeEl) { activeEl.classList.remove("av-hl"); activeEl = null; }
+    beam1.setAttribute("d", ""); beam2.setAttribute("d", "");
+  }
+
+  function describeEl(el) {
+    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 72);
+    const tag = el.tagName.toLowerCase();
+    if (!label) return null;
+    if (tag === "a") return `Link → "${label}" — click to open this path.`;
+    if (tag === "button") return `Action → "${label}" — click to trigger.`;
+    if (/^h[1-3]$/.test(tag)) return `Section → "${label}" — click me to ask about this.`;
+    return `Mapped: "${label}" — click me to explore.`;
+  }
+
+  function updateBeam() {
+    if (!guideOn || !activeEl || state !== "idle") { beam1.setAttribute("d", ""); beam2.setAttribute("d", ""); return; }
+    const r = activeEl.getBoundingClientRect();
+    const ox = x + 58, oy = y + 58;
+    const ex = Math.max(r.left, Math.min(r.right, ox)), ey = Math.max(r.top, Math.min(r.bottom, oy));
+    const mx = (ox + ex) / 2, my = (oy + ey) / 2 - 28;
+    beam1.setAttribute("d", `M ${ox} ${oy} Q ${mx} ${my} ${ex} ${ey}`);
+    beam2.setAttribute("d", `M ${ox} ${oy} Q ${mx + 18} ${my + 22} ${ex} ${ey}`);
+  }
+
   document.addEventListener("mousemove", (e) => {
     lastMove = Date.now();
-    if (inWelcome) return;
-    orb.classList.remove("sleeping");
-    tx = Math.min(innerWidth - 88, Math.max(16, e.clientX + 44));
-    ty = Math.min(innerHeight - 88, Math.max(16, e.clientY + 44));
+    if (inWelcome || hovering) return;
+    if (guideOn) {
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article,section") : null;
+      if (target && target !== lastTarget) {
+        clearHighlight();
+        const desc = describeEl(target);
+        if (desc) { activeEl = target; lastTarget = target; target.classList.add("av-hl"); if (state === "idle") showPill(desc); }
+      }
+      const cx = x + 58, cy = y + 58;
+      if (Math.hypot(e.clientX - cx, e.clientY - cy) < 165) return;
+      canvas.classList.remove("sleeping");
+      tx = Math.min(innerWidth - 130, Math.max(12, e.clientX + 64));
+      ty = Math.min(innerHeight - 150, Math.max(12, e.clientY + 56));
+    }
   });
 
   function posPill() {
     if (!pill.classList.contains("show")) return;
-    const pw = pill.offsetWidth || 280, ph = pill.offsetHeight || 64;
-    let px = x - pw - 14; if (px < 12) px = x + 84;
+    const pw = pill.offsetWidth || 280, ph = pill.offsetHeight || 60;
+    let px = x - pw - 10; if (px < 12) px = x + 124;
     px = Math.max(12, Math.min(innerWidth - pw - 12, px));
-    let py = Math.max(12, Math.min(innerHeight - ph - 12, y + 6));
+    let py = Math.max(12, Math.min(innerHeight - ph - 12, y + 14));
     pill.style.left = px + "px"; pill.style.top = py + "px";
   }
-  (function tick() {
-    x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+
+  function drawGlyph(cx, cy, alpha) {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = 2.1; ctx.beginPath();
+    if (glyph === "compass") { ctx.arc(0,0,21,0,Math.PI*2); ctx.moveTo(0,-15); ctx.lineTo(6,0); ctx.lineTo(0,15); ctx.lineTo(-6,0); ctx.closePath(); }
+    else if (glyph === "equity") { ctx.moveTo(-18,12); ctx.lineTo(-6,0); ctx.lineTo(3,8); ctx.lineTo(18,-12); }
+    else if (glyph === "vault") { ctx.roundRect(-17,-13,34,26,6); ctx.moveTo(8,0); ctx.arc(0,0,8,0,Math.PI*2); }
+    else if (glyph === "heart") { ctx.moveTo(0,15); ctx.bezierCurveTo(-21,2,-19,-15,0,-6); ctx.bezierCurveTo(19,-15,21,2,0,15); }
+    else if (glyph === "hex") { for (let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/6; i?ctx.lineTo(Math.cos(a)*19,Math.sin(a)*19):ctx.moveTo(Math.cos(a)*19,Math.sin(a)*19);} ctx.closePath(); }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function render() {
+    const mood = MOODS[moodIdx];
+    t += (state === "thinking" ? 0.045 : state === "speaking" ? 0.055 : state === "listening" ? 0.036 : 0.018) * mood.speed;
+    x += (tx - x) * 0.05; y += (ty - y) * 0.05;
     wrap.style.transform = `translate3d(${x}px,${y}px,0)`;
-    if (state === "idle" && !inWelcome && Date.now() - lastMove > 12000) orb.classList.add("sleeping");
-    posPill(); requestAnimationFrame(tick);
-  })();
+    if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
+    posPill(); updateBeam();
+
+    if (sparks.length) {
+      fxCtx.clearRect(0, 0, fx.width, fx.height);
+      sparks = sparks.filter((s) => s.life > 0.02);
+      for (const s of sparks) {
+        s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.vx *= 0.985; s.rot += s.vr; s.life -= 0.014;
+        fxCtx.save(); fxCtx.translate(s.x, s.y); fxCtx.rotate(s.rot);
+        fxCtx.globalAlpha = Math.max(0, s.life); fxCtx.fillStyle = s.col;
+        fxCtx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); fxCtx.restore();
+      }
+      if (!sparks.length) fxCtx.clearRect(0, 0, fx.width, fx.height);
+    }
+
+    ctx.clearRect(0, 0, 232, 232);
+    const cx = 116, cy = 116;
+    const pal = state === "listening" ? ["rgba(56,189,248,0.62)", "rgba(168,85,247,0.34)", "rgba(56,189,248,0)"]
+              : state === "thinking" ? ["rgba(168,85,247,0.62)", "rgba(59,130,246,0.34)", "rgba(168,85,247,0)"]
+              : mood.pal;
+
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.rotate(t * (layer % 2 ? 0.55 : -0.42) + layer * 0.9);
+      const baseR = 45 + layer * 10 + (state === "speaking" ? Math.sin(t * 4 + layer) * 8 : Math.sin(t * 2 + layer) * 4);
+      ctx.beginPath();
+      if (mood.shape === "square") {
+        const s = baseR * 1.45;
+        ctx.roundRect(-s / 2, -s / 2, s, s, 14 + Math.sin(t * 2) * 5);
+      } else {
+        const steps = mood.shape === "angry" ? 28 : 48;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          let wob = Math.sin(a * (3 + layer) + t * 2.2) * 7 + Math.cos(a * 5 - t * 1.6) * 4;
+          if (mood.shape === "angry") wob = (i % 2 ? 13 : -7) + Math.sin(t * 8 + i) * 4;
+          else if (mood.shape === "happy") wob = Math.abs(Math.sin(a * 6 + t * 2)) * 12;
+          const r = baseR + wob;
+          i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+      }
+      const grad = ctx.createRadialGradient(0, 0, 5, 0, 0, baseR + 26);
+      grad.addColorStop(0, pal[0]); grad.addColorStop(0.6, pal[1]); grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad; ctx.fill(); ctx.restore();
+    }
+
+    if (inWelcome || state === "speaking" || state === "listening" || mood.shape === "happy") {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.55);
+      const beam = ctx.createLinearGradient(-86, 0, 86, 0);
+      beam.addColorStop(0, "rgba(255,255,255,0)"); beam.addColorStop(0.5, "rgba(255,255,255,0.48)"); beam.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = beam; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-86, 0); ctx.lineTo(86, 0); ctx.stroke(); ctx.restore();
+    }
+
+    const core = ctx.createRadialGradient(cx, cy, 2, cx, cy, 32);
+    core.addColorStop(0, "rgba(255,255,255,0.95)"); core.addColorStop(0.45, pal[0]); core.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, 32, 0, Math.PI * 2); ctx.fill();
+
+    drawGlyph(cx, cy, Math.min(0.85, glyphDepth + Math.sin(t * 2) * 0.08));
+
+    const pts = [];
+    for (const p of particles) {
+      p.a += p.sp * mood.speed * (state === "thinking" ? 2.2 : state === "speaking" ? 1.7 : 1);
+      const pr = p.r + Math.sin(t * 2 + p.ph) * (mood.shape === "angry" ? 12 : 6);
+      const px = cx + Math.cos(p.a) * pr, py = cy + Math.sin(p.a) * pr;
+      pts.push([px, py]);
+      ctx.fillStyle = `rgba(220,255,248,${0.35 + 0.4 * Math.sin(t * 3 + p.ph)})`;
+      ctx.beginPath(); ctx.arc(px, py, p.sz, 0, Math.PI * 2); ctx.fill();
+    }
+    if (mood.shape === "constellation") {
+      ctx.strokeStyle = "rgba(186,230,253,0.24)"; ctx.lineWidth = 1;
+      for (let i = 0; i < pts.length; i += 2) {
+        const j = (i + 3) % pts.length;
+        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(render);
+  }
+  render();
 
   const showPill = (m) => { pillT.textContent = m; pill.classList.add("show"); posPill(); };
-  const setState = (s) => { state = s; orb.classList.remove("listening", "thinking", "speaking", "sleeping", "welcome"); if (s !== "idle") orb.classList.add(s); };
-
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    navigator.mediaDevices.getUserMedia({ audio: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
-  }
-
-  if (!localStorage.getItem(VKEY)) {
-    localStorage.setItem(VKEY, "1");
-    inWelcome = true;
-    tx = innerWidth - 150; ty = innerHeight - 150;
-    orb.classList.add("welcome");
-    showPill(intro + " Click me anytime to talk.");
-    setTimeout(() => {
-      inWelcome = false;
-      orb.classList.remove("welcome");
-      tx = innerWidth - 96; ty = innerHeight - 96;
-    }, 6500);
-  }
-
+  const setState = (s) => { state = s; canvas.classList.remove("sleeping", "welcome"); };
   let rec = null, chunks = [], stream = null, audio = null, timer = null;
+
+  async function speakText(text) {
+    try {
+      const ab = await (await fetch(`${API}/api/tts`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
+      })).blob();
+      if (ab.size > 0) {
+        const u = URL.createObjectURL(ab); audio = new Audio(u); setState("speaking");
+        audio.onended = () => { setState("idle"); URL.revokeObjectURL(u); };
+        audio.onerror = () => setState("idle");
+        await audio.play(); return true;
+      }
+    } catch {}
+    setState("idle"); return false;
+  }
+
+  async function initWelcome() {
+    let micOk = false;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((tr) => tr.stop()); micOk = true; } catch {}
+    }
+    if (!localStorage.getItem(VKEY)) {
+      localStorage.setItem(VKEY, "1");
+      inWelcome = true;
+      tx = innerWidth * 0.65; ty = innerHeight * 0.42;
+      x = tx; y = ty;
+      canvas.classList.add("welcome");
+      burstConfetti(tx + 58, ty + 58);
+      showPill(intro);
+      const played = await speakText(intro);
+      if (!played) document.addEventListener("click", () => speakText(intro), { once: true });
+      setTimeout(() => {
+        inWelcome = false;
+        canvas.classList.remove("welcome");
+        tx = innerWidth - 138; ty = innerHeight - 158;
+      }, 6500);
+    } else if (!micOk) {
+      showPill("Click the orb or 🎙️ to enable your mic and talk with me.");
+    }
+  }
+  initWelcome();
+
   const stopRec = () => { clearTimeout(timer); if (rec && rec.state === "recording") rec.stop(); };
 
   async function listen() {
-    inWelcome = false; orb.classList.remove("welcome");
+    inWelcome = false; canvas.classList.remove("welcome"); clearHighlight();
     if (audio) { audio.pause(); audio = null; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch { showPill("Allow microphone access in your browser, then click the orb."); setState("idle"); return; }
@@ -111,38 +313,43 @@
     rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
     rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
     rec.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
+      stream.getTracks().forEach((tr) => tr.stop());
       setState("thinking"); showPill("Thinking…");
       try {
         const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: mime || "audio/webm" }), "s.webm");
-        const t = ((await (await fetch(`${API}/api/stt`, { method: "POST", body: fd })).json()).text || "").trim();
-        if (!t) { showPill("Didn't catch that — click the orb to speak."); setState("idle"); return; }
-        showPill(`"${t}"`);
+        const txt = ((await (await fetch(`${API}/api/stt`, { method: "POST", body: fd })).json()).text || "").trim();
+        if (!txt) { showPill("Didn't catch that — click the orb to speak."); setState("idle"); return; }
+        showPill(`"${txt}"`);
         const cd = await (await fetch(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: t, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3500), history })
+          body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3500), history })
         })).json();
         const reply = cd.reply || cd.error || "Sorry, something went wrong.";
-        if (cd.glyph) setGlyph(cd.glyph);
-        history = [...history, { role: "user", content: t }, { role: "assistant", content: reply }].slice(-10);
+        if (cd.glyph) { glyph = cd.glyph; glyphDepth = Math.min(0.85, glyphDepth + 0.15); }
+        const low = reply.toLowerCase();
+        if (low.includes("excited") || low.includes("great") || low.includes("welcome") || low.includes("love")) moodIdx = 2;
+        else if (low.includes("sorry") || low.includes("urgent") || low.includes("warning")) moodIdx = 3;
+        history = [...history, { role: "user", content: txt }, { role: "assistant", content: reply }].slice(-10);
         try { sessionStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
         showPill(reply);
-        const ab = await (await fetch(`${API}/api/tts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: reply }) })).blob();
-        if (ab.size > 0) {
-          const u = URL.createObjectURL(ab); audio = new Audio(u); setState("speaking");
-          audio.onended = () => { setState("idle"); URL.revokeObjectURL(u); };
-          audio.onerror = () => setState("idle");
-          audio.play().catch(() => setState("idle"));
-        } else setState("idle");
+        await speakText(reply);
       } catch { showPill("Connection hiccup — click the orb to try again."); setState("idle"); }
     };
     rec.start(); setState("listening"); showPill("Listening… click the orb when done.");
     timer = setTimeout(stopRec, 12000);
   }
 
-  orb.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (state === "listening") stopRec();
-    else { if (audio) { audio.pause(); audio = null; } listen(); }
+  const triggerMic = (e) => { e.stopPropagation(); if (state === "listening") stopRec(); else { if (audio) { audio.pause(); audio = null; } listen(); } };
+  canvas.addEventListener("click", triggerMic);
+  ctrl.querySelector("#av-b-mic").addEventListener("click", triggerMic);
+  ctrl.querySelector("#av-b-guide").addEventListener("click", (e) => {
+    e.stopPropagation(); guideOn = !guideOn;
+    e.currentTarget.classList.toggle("on", guideOn);
+    if (!guideOn) { clearHighlight(); tx = innerWidth - 138; ty = innerHeight - 158; showPill("Parked in corner — click 🧭 anytime to resume live guide."); }
+    else showPill("Live guide active — move your cursor over any section.");
+  });
+  ctrl.querySelector("#av-b-form").addEventListener("click", (e) => {
+    e.stopPropagation(); moodIdx = (moodIdx + 1) % MOODS.length;
+    showPill(`Mood & form → ${MOODS[moodIdx].name}`);
   });
 })();
