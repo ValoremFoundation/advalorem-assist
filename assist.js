@@ -1,7 +1,7 @@
 (() => {
-  if (window.__AV_ORB_V9__) return;
-  window.__AV_ORB_V9__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v9_" + location.hostname;
+  if (window.__AV_ORB_V10__) return;
+  window.__AV_ORB_V10__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v10_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
@@ -11,9 +11,6 @@
     #av-canvas{width:116px;height:116px;cursor:pointer;pointer-events:auto;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1)}
     #av-canvas.welcome{transform:scale(1.5)}
     #av-canvas.sleeping{opacity:.68;transform:scale(.9)}
-    #av-ctrl{display:flex;gap:6px;margin-top:-10px;pointer-events:auto;background:rgba(8,13,26,.8);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:4px 8px;backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
-    .av-btn{background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:13px;line-height:1;padding:3px 6px;border-radius:999px;transition:background .2s,color .2s}
-    .av-btn:hover,.av-btn.on{background:rgba(56,189,248,.22);color:#fff}
     #av-pill{position:fixed;z-index:2147483647;max-width:min(280px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
       border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.4;
       box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);display:none;pointer-events:auto}
@@ -76,9 +73,7 @@
   const wrap = document.createElement("div"); wrap.id = "av-wrap";
   const canvas = document.createElement("canvas"); canvas.id = "av-canvas";
   canvas.width = 232; canvas.height = 232; canvas.title = "Click to talk";
-  const ctrl = document.createElement("div"); ctrl.id = "av-ctrl";
-  ctrl.innerHTML = `<button class="av-btn" id="av-b-mic" title="Talk">🎙️</button><button class="av-btn on" id="av-b-guide" title="Toggle live guide">🧭</button><button class="av-btn" id="av-b-form" title="Shift mood & form">✦</button>`;
-  wrap.appendChild(canvas); wrap.appendChild(ctrl); document.body.appendChild(wrap);
+  wrap.appendChild(canvas); document.body.appendChild(wrap);
   const ctx = canvas.getContext("2d");
 
   const pill = document.createElement("div"); pill.id = "av-pill";
@@ -97,8 +92,17 @@
     { name: "Constellation", shape: "constellation", pal: ["rgba(168,85,247,0.56)", "rgba(56,189,248,0.3)", "rgba(139,92,246,0)"], speed: 1.1 }
   ];
 
-  let intro = "Hover over anything here and I'll swarm in and tell you what it does, or click me to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "Hover over anything on the Syndicate page and I'll tell you how it works, or click me to talk."; }
+  function pickMoodForText(txt) {
+    const s = (txt || "").toLowerCase();
+    if (/(love|humanity|charity|civic|community|sponsor|relief|welcome)/.test(s)) return 2;
+    if (/(gp|syndicate|equity|market|vault|invest|warrant|fund|job)/.test(s)) return 1;
+    if (/(ai|agent|starknet|network|mesh|tech|lodge|build)/.test(s)) return 4;
+    if (/(ops|alert|urgent|security|warning|defense)/.test(s)) return 3;
+    return 0;
+  }
+
+  let intro = "Scroll or hover over anything here and I'll swarm in and explain it, or click me to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "Scroll or hover over anything on the Syndicate page and I'll explain it, or click me to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -110,12 +114,15 @@
   }));
 
   setInterval(() => {
-    if (state === "idle" && !inWelcome && Math.random() < 0.35) moodIdx = (moodIdx + 1) % MOODS.length;
-  }, 16000);
+    if (state === "idle" && !inWelcome) {
+      moodIdx = activeEl ? pickMoodForText(activeEl.innerText) : (moodIdx + 1) % MOODS.length;
+    }
+  }, 5500);
 
   let tx = innerWidth - 138, ty = innerHeight - 158, x = tx, y = ty;
-  let lastMove = Date.now(), state = "idle", inWelcome = false, hovering = false, guideOn = true, t = 0;
-  let activeEl = null, lastTarget = null, dwellTimer = null, speakToken = 0;
+  let lastMove = Date.now(), lastMouseX = innerWidth / 2, lastMouseY = innerHeight / 2;
+  let state = "idle", inWelcome = false, hovering = false, t = 0;
+  let activeEl = null, lastTarget = null, dwellTimer = null, scrollTimer = null, speakToken = 0;
   const inspectCache = new Map();
 
   wrap.addEventListener("mouseenter", () => { hovering = true; });
@@ -128,10 +135,16 @@
     swarm = [];
   }
 
+  async function fetchRetry(url, opts) {
+    try { return await fetch(url, opts); }
+    catch { await new Promise((r) => setTimeout(r, 600)); return await fetch(url, opts); }
+  }
+
   async function inspectElement(el) {
     const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
     const href = el.getAttribute("href") || (el.closest("a") ? el.closest("a").getAttribute("href") : "") || "";
     if (!label || label.length < 3) return;
+    moodIdx = pickMoodForText(label + " " + href);
     const key = label + "|" + href;
     launchSwarm(el);
     if (inspectCache.has(key)) {
@@ -140,7 +153,7 @@
       return;
     }
     try {
-      const res = await fetch(`${API}/api/inspect`, {
+      const res = await fetchRetry(`${API}/api/inspect`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ label, href, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2000) })
       });
@@ -156,8 +169,19 @@
     } catch {}
   }
 
+  function targetElement(el, delayMs) {
+    if (!el || el === lastTarget) return;
+    clearHighlight();
+    activeEl = el; lastTarget = el;
+    el.classList.add("av-hl");
+    moodIdx = pickMoodForText(el.innerText || el.getAttribute("href") || "");
+    if (state !== "listening" && state !== "thinking") {
+      dwellTimer = setTimeout(() => { if (activeEl === el && state !== "listening") inspectElement(el); }, delayMs);
+    }
+  }
+
   function updateBeam() {
-    if (!guideOn || !activeEl || state === "listening") { beam1.setAttribute("d", ""); beam2.setAttribute("d", ""); return; }
+    if (!activeEl || state === "listening") { beam1.setAttribute("d", ""); beam2.setAttribute("d", ""); return; }
     const r = activeEl.getBoundingClientRect();
     const ox = x + 58, oy = y + 58;
     const ex = Math.max(r.left, Math.min(r.right, ox)), ey = Math.max(r.top, Math.min(r.bottom, oy));
@@ -168,25 +192,28 @@
 
   document.addEventListener("mousemove", (e) => {
     lastMove = Date.now();
+    lastMouseX = e.clientX; lastMouseY = e.clientY;
     if (inWelcome || hovering) return;
-    if (guideOn) {
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article,section") : null;
-      if (target && target !== lastTarget) {
-        clearHighlight();
-        activeEl = target; lastTarget = target;
-        target.classList.add("av-hl");
-        if (state !== "listening" && state !== "thinking") {
-          dwellTimer = setTimeout(() => { if (activeEl === target && state !== "listening") inspectElement(target); }, 450);
-        }
-      }
-      const cx = x + 58, cy = y + 58;
-      if (Math.hypot(e.clientX - cx, e.clientY - cy) < 165) return;
-      canvas.classList.remove("sleeping");
-      tx = Math.min(innerWidth - 130, Math.max(12, e.clientX + 64));
-      ty = Math.min(innerHeight - 150, Math.max(12, e.clientY + 56));
-    }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article") : null;
+    if (target) targetElement(target, 750);
+    const cx = x + 58, cy = y + 58;
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) < 165) return;
+    canvas.classList.remove("sleeping");
+    tx = Math.min(innerWidth - 130, Math.max(12, e.clientX + 64));
+    ty = Math.min(innerHeight - 150, Math.max(12, e.clientY + 56));
   });
+
+  window.addEventListener("scroll", () => {
+    lastMove = Date.now();
+    if (inWelcome || state === "listening") return;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const el = document.elementFromPoint(lastMouseX, lastMouseY) || document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article") : null;
+      if (target) targetElement(target, 250);
+    }, 850);
+  }, { passive: true });
 
   function posPill() {
     if (!pill.classList.contains("show")) return;
@@ -313,7 +340,7 @@
     const myTok = ++speakToken;
     if (audio) { audio.pause(); audio = null; }
     try {
-      const ab = await (await fetch(`${API}/api/tts`, {
+      const ab = await (await fetchRetry(`${API}/api/tts`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text })
       })).blob();
       if (myTok !== speakToken) return false;
@@ -348,7 +375,7 @@
         tx = innerWidth - 138; ty = innerHeight - 158;
       }, 6500);
     } else if (!micOk) {
-      showPill("Click the orb or 🎙️ to enable your mic and talk with me.");
+      showPill("Click the orb to enable your mic and talk with me.");
     }
   }
   initWelcome();
@@ -370,21 +397,19 @@
       setState("thinking"); showPill("Thinking…");
       try {
         const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: mime || "audio/webm" }), "s.webm");
-        const sttRes = await fetch(`${API}/api/stt`, { method: "POST", body: fd });
+        const sttRes = await fetchRetry(`${API}/api/stt`, { method: "POST", body: fd });
         const sttData = await sttRes.json();
         const txt = (sttData.text || "").trim();
         if (!txt) { showPill("Didn't catch that — click the orb to speak."); setState("idle"); return; }
         showPill(`"${txt}"`);
-        const chatRes = await fetch(`${API}/api/chat`, {
+        const chatRes = await fetchRetry(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3000), history })
         });
         const cd = await chatRes.json();
         const reply = cd.reply || cd.error || "Sorry, something went wrong.";
         if (cd.glyph) { glyph = cd.glyph; glyphDepth = Math.min(0.85, glyphDepth + 0.15); }
-        const low = reply.toLowerCase();
-        if (low.includes("excited") || low.includes("great") || low.includes("welcome") || low.includes("love")) moodIdx = 2;
-        else if (low.includes("sorry") || low.includes("urgent") || low.includes("warning")) moodIdx = 3;
+        moodIdx = pickMoodForText(reply);
         history = [...history, { role: "user", content: txt }, { role: "assistant", content: reply }].slice(-10);
         try { sessionStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
         showPill(reply);
@@ -395,17 +420,9 @@
     timer = setTimeout(stopRec, 12000);
   }
 
-  const triggerMic = (e) => { e.stopPropagation(); if (state === "listening") stopRec(); else { if (audio) { audio.pause(); audio = null; } listen(); } };
-  canvas.addEventListener("click", triggerMic);
-  ctrl.querySelector("#av-b-mic").addEventListener("click", triggerMic);
-  ctrl.querySelector("#av-b-guide").addEventListener("click", (e) => {
-    e.stopPropagation(); guideOn = !guideOn;
-    e.currentTarget.classList.toggle("on", guideOn);
-    if (!guideOn) { clearHighlight(); tx = innerWidth - 138; ty = innerHeight - 158; showPill("Parked in corner — click 🧭 anytime to resume live guide."); }
-    else showPill("Live guide active — hover over any section to swarm & hear what it does.");
-  });
-  ctrl.querySelector("#av-b-form").addEventListener("click", (e) => {
-    e.stopPropagation(); moodIdx = (moodIdx + 1) % MOODS.length;
-    showPill(`Mood & form → ${MOODS[moodIdx].name}`);
+  canvas.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (state === "listening") stopRec();
+    else { if (audio) { audio.pause(); audio = null; } listen(); }
   });
 })();
