@@ -37,8 +37,44 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 async def global_exc(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"error": str(exc)})
 
+def site_goal(url: str) -> str:
+    u = (url or "").lower()
+    if "/sponsor" in u:
+        return "Site goal: Guide visitors to pay for podcast creation and book sponsorship packages on AdValorem."
+    if "gp.advalorem" in u:
+        return "Site goal: Convert accredited investors to join the AdValorem Syndicate by completing the application form and booking a TidyCal call."
+    if "ai.advalorem" in u:
+        return "Site goal: Guide visitors to book AI service packages so AI Guy can build and run AI solutions for them."
+    if "greatlodge" in u:
+        return "Site goal: Invite visitors to join the Great Lodge community by booking stays, memberships, courses, or events."
+    if "agentnet" in u:
+        return "Site goal: Guide visitors to become a provider or supplier, connect their AI agents, and earn with their data using MCP or x402."
+    if "lovehumanity" in u:
+        return "Site goal: Inspire visitors to donate (tax-deductible 501(c)(3), EIN 99-3363114) to Love of Humanity's wealth preservation, community stewardship, and NJ public-policy research — or start a 50/50 co-branded partnership."
+    if "starknet" in u:
+        return "Site goal: Guide visitors to delegate STRK to AdValorem for rewards, send agents to run on Starknet, create civic liquidity pools, and mint NFTs for redemptions and staking rewards."
+    return "Site goal: Help visitors explore the AdValorem ecosystem and encourage them to email info@advalorem.io to connect or get started."
+
+def pick_action_hint(url: str, msg: str, reply: str) -> str:
+    s = (msg + " " + reply).lower()
+    if any(k in s for k in ("donate", "give", "gift", "support", "charity", "501")):
+        return "give|donate|support"
+    if any(k in s for k in ("tidycal", "book", "call", "schedule", "package", "stay", "course", "membership")):
+        return "book|call|tidycal|package|stay|membership|course"
+    if any(k in s for k in ("apply", "form", "join", "syndicate", "invest")):
+        return "apply|join|syndicate|form|invest"
+    if any(k in s for k in ("email", "contact", "reach out", "message")):
+        return "email|contact|mailto|info@advalorem"
+    if any(k in s for k in ("sponsor", "podcast")):
+        return "sponsor|podcast|book|pay"
+    if any(k in s for k in ("delegate", "strk", "stake", "mint", "nft", "liquidity", "pool", "agent", "provider", "supplier", "x402", "mcp")):
+        return "delegate|stake|mint|pool|agent|provider|supplier|connect|x402"
+    return ""
+
 def pick_ctx(url: str, page_text: str, msg: str) -> str:
-    parts = [f"Current page ({url}):\n{page_text[:2200]}"] if page_text else []
+    parts = [site_goal(url)]
+    if page_text:
+        parts.append(f"Current page ({url}):\n{page_text[:2000]}")
     q = (url + " " + msg).lower()
     words = re.findall(r"[a-z0-9]{3,}", q)
     scored = sorted(
@@ -48,14 +84,14 @@ def pick_ctx(url: str, page_text: str, msg: str) -> str:
         reverse=True,
     )
     for item in scored[:2]:
-        parts.append(f"Site ({item.get('url')}):\n{str(item.get('text') or '')[:1200]}")
+        parts.append(f"Site ({item.get('url')}):\n{str(item.get('text') or '')[:1100]}")
     return "\n\n".join(parts)[:4200]
 
 def pick_glyph(url: str, text: str) -> str:
     s = (url + " " + text).lower()
-    if any(k in s for k in ("lovehumanity", "charity", "philanthrop", "energy relief")):
+    if any(k in s for k in ("lovehumanity", "charity", "philanthrop", "stewardship", "donate")):
         return "heart"
-    if any(k in s for k in ("starknet", "blockchain", "hex")):
+    if any(k in s for k in ("starknet", "strk", "nft", "liquidity", "hex")):
         return "hex"
     if any(k in s for k in ("market", "vault", "warrant")):
         return "vault"
@@ -121,12 +157,13 @@ async def chat(request: Request):
     ptxt = (b.get("page_text") or "").strip()
     hist = b.get("history") or []
     if not msg:
-        return {"reply": "I didn't catch that. Tap me and speak again.", "glyph": pick_glyph(url, "")}
+        return {"reply": "I didn't catch that. Tap me and speak again.", "glyph": pick_glyph(url, ""), "action_hint": ""}
     sys_p = (
-        "You are the live voice guide for AdValorem. The user is speaking to you via microphone (already transcribed to text) "
-        "and your reply will be spoken aloud. NEVER say you cannot hear audio or only read text — if they ask if you can hear them, "
-        "say yes clearly and ask how you can help. Reply in 1 to 2 short, complete spoken sentences (under 25 words). "
-        "Plain text only, no markdown, no bullets, no JSON.\n\n" + pick_ctx(url, ptxt, msg)
+        "You are the live voice guide for AdValorem. The user is speaking to you via microphone (already transcribed) "
+        "and your reply will be spoken aloud. NEVER say you cannot hear audio. "
+        "Whenever the visitor shows interest, actively guide them toward the site's conversion goal and tell them the exact next step. "
+        "Reply in 1 to 2 short, complete spoken sentences (under 28 words). Plain text only, no markdown, no bullets, no JSON.\n\n"
+        + pick_ctx(url, ptxt, msg)
     )
     msgs = (
         [{"role": "system", "content": sys_p}]
@@ -141,7 +178,11 @@ async def chat(request: Request):
         )
         r.raise_for_status()
         reply = clean(r.json()["choices"][0]["message"]["content"] or "") or "Yes, I can hear you! How can I help?"
-    return {"reply": reply, "glyph": pick_glyph(url, msg + " " + reply)}
+    return {
+        "reply": reply,
+        "glyph": pick_glyph(url, msg + " " + reply),
+        "action_hint": pick_action_hint(url, msg, reply),
+    }
 
 @app.post("/api/inspect")
 async def inspect(request: Request):
@@ -152,7 +193,7 @@ async def inspect(request: Request):
     ctx = pick_ctx(url, snippet, label)
     sys_p = (
         "You are the AdValorem voice guide. In ONE complete, punchy spoken sentence (maximum 14 words), "
-        "explain what this card or subsite does for the visitor. Plain text only, no markdown.\n\n" + ctx
+        "explain what this card does for the visitor and nudge them toward the site's goal. Plain text only, no markdown.\n\n" + ctx
     )
     user_p = f"Card title: {label}\nCard details: {snippet}"
     async with httpx.AsyncClient(timeout=15) as c:
