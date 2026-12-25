@@ -1,24 +1,24 @@
 (() => {
-  if (window.__AV_ORB_V10__) return;
-  window.__AV_ORB_V10__ = true;
-  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v10_" + location.hostname;
+  if (window.__AV_ORB_V11__) return;
+  window.__AV_ORB_V11__ = true;
+  const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v11_" + location.hostname;
   let history = [];
   try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
 
   const st = document.createElement("style");
   st.textContent = `
-    #av-wrap{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center}
+    #av-wrap{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
     #av-canvas{width:116px;height:116px;cursor:pointer;pointer-events:auto;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1)}
     #av-canvas.welcome{transform:scale(1.5)}
     #av-canvas.sleeping{opacity:.68;transform:scale(.9)}
-    #av-pill{position:fixed;z-index:2147483647;max-width:min(280px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
-      border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.4;
+    #av-pill{position:fixed;z-index:2147483647;max-width:min(260px,calc(100vw - 28px));background:rgba(8,13,26,.93);color:#f8fafc;
+      border:1px solid rgba(148,163,184,.32);border-radius:14px;padding:8px 11px;font-size:12px;line-height:1.38;
       box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);display:none;pointer-events:auto}
     #av-pill.show{display:block}
     #av-pill-x{float:right;margin-left:8px;background:none;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
     #av-overlay,#av-fx{position:fixed;inset:0;z-index:2147483645;pointer-events:none;width:100vw;height:100vh}
     #av-fx{z-index:2147483646}
-    .av-hl{outline:2px solid rgba(56,189,248,.78)!important;outline-offset:4px!important;box-shadow:0 0 24px rgba(56,189,248,.35)!important;transition:outline .2s,box-shadow .2s!important}
+    .av-hl{outline:2px solid rgba(56,189,248,.75)!important;outline-offset:4px!important;box-shadow:0 0 22px rgba(56,189,248,.32)!important;transition:outline .2s,box-shadow .2s!important}
   `;
   document.head.appendChild(st);
 
@@ -62,8 +62,8 @@
     const r = el.getBoundingClientRect();
     const ox = x + 58, oy = y + 58;
     const targets = [
-      [r.left + 8, r.top + 8], [r.right - 8, r.top + 8],
-      [r.right - 8, r.bottom - 8], [r.left + 8, r.bottom - 8],
+      [r.left + 6, r.top + 6], [r.right - 6, r.top + 6],
+      [r.right - 6, r.bottom - 6], [r.left + 6, r.bottom - 6],
       [(r.left + r.right) / 2, r.top - 6]
     ];
     const cols = ["#38bdf8", "#34d399", "#a855f7", "#facc15", "#7dd3fc"];
@@ -94,15 +94,15 @@
 
   function pickMoodForText(txt) {
     const s = (txt || "").toLowerCase();
-    if (/(love|humanity|charity|civic|community|sponsor|relief|welcome)/.test(s)) return 2;
+    if (/(love|humanity|charity|civic|community|relief|welcome)/.test(s)) return 2;
     if (/(gp|syndicate|equity|market|vault|invest|warrant|fund|job)/.test(s)) return 1;
     if (/(ai|agent|starknet|network|mesh|tech|lodge|build)/.test(s)) return 4;
     if (/(ops|alert|urgent|security|warning|defense)/.test(s)) return 3;
     return 0;
   }
 
-  let intro = "Scroll or hover over anything here and I'll swarm in and explain it, or click me to talk.";
-  if (host.includes("gp.")) { glyph = "equity"; intro = "Scroll or hover over anything on the Syndicate page and I'll explain it, or click me to talk."; }
+  let intro = "Hi, I'm your AdValorem guide. Scroll to any section and I'll explain it, or tap me anytime to talk.";
+  if (host.includes("gp.")) { glyph = "equity"; intro = "Hi, I'm your Syndicate guide. Scroll to any section and I'll explain it, or tap me anytime to talk."; }
   else if (host.includes("market")) glyph = "vault";
   else if (host.includes("lovehumanity")) glyph = "heart";
   else if (host.includes("starknet")) glyph = "hex";
@@ -113,15 +113,31 @@
     sz: 1.2 + Math.random() * 2.2, ph: Math.random() * Math.PI * 2
   }));
 
-  setInterval(() => {
-    if (state === "idle" && !inWelcome) {
-      moodIdx = activeEl ? pickMoodForText(activeEl.innerText) : (moodIdx + 1) % MOODS.length;
-    }
-  }, 5500);
+  // Only main concept headings/research blocks — NEVER links, buttons, nav, header, or footer
+  function findConceptTarget(el) {
+    if (!el || wrap.contains(el) || pill.contains(el)) return null;
+    if (el.closest("a,button,nav,header,footer,[role='button'],input,select,textarea")) return null;
+    const c = el.closest("h1,h2,h3,p");
+    if (!c || c.closest("a,button,nav,header,footer,[role='button']")) return null;
+    const txt = (c.innerText || "").trim();
+    if (txt.length < 4 || txt.length > 260) return null;
+    return c;
+  }
+
+  function findVisibleCenterConcept() {
+    const cands = Array.from(document.querySelectorAll("h1,h2,h3")).filter((el) => {
+      if (el.closest("a,button,nav,header,footer,[role='button']")) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 40 && r.height > 10 && r.top >= 60 && r.bottom <= innerHeight - 60 && (el.innerText || "").trim().length >= 4;
+    });
+    if (!cands.length) return null;
+    const mid = innerHeight * 0.45;
+    cands.sort((a, b) => Math.abs(a.getBoundingClientRect().top - mid) - Math.abs(b.getBoundingClientRect().top - mid));
+    return cands[0];
+  }
 
   let tx = innerWidth - 138, ty = innerHeight - 158, x = tx, y = ty;
-  let lastMove = Date.now(), lastMouseX = innerWidth / 2, lastMouseY = innerHeight / 2;
-  let state = "idle", inWelcome = false, hovering = false, t = 0;
+  let lastMove = Date.now(), state = "idle", inWelcome = false, hovering = false, t = 0;
   let activeEl = null, lastTarget = null, dwellTimer = null, scrollTimer = null, speakToken = 0;
   const inspectCache = new Map();
 
@@ -141,21 +157,23 @@
   }
 
   async function inspectElement(el) {
-    const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
-    const href = el.getAttribute("href") || (el.closest("a") ? el.closest("a").getAttribute("href") : "") || "";
-    if (!label || label.length < 3) return;
-    moodIdx = pickMoodForText(label + " " + href);
-    const key = label + "|" + href;
+    const label = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const parent = el.closest("section,article,div") || el.parentElement;
+    const snippet = parent ? (parent.innerText || "").replace(/\s+/g, " ").trim().slice(0, 300) : label;
+    if (!label || label.length < 4) return;
+    moodIdx = pickMoodForText(label + " " + snippet);
+    const key = label;
     launchSwarm(el);
     if (inspectCache.has(key)) {
       const s = inspectCache.get(key);
       if (activeEl === el && state !== "listening") { showPill(s); speakText(s); }
       return;
     }
+    setState("thinking");
     try {
       const res = await fetchRetry(`${API}/api/inspect`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label, href, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2000) })
+        body: JSON.stringify({ label, snippet, page_url: location.href })
       });
       const data = await res.json();
       if (data.summary) {
@@ -164,9 +182,11 @@
         if (activeEl === el && state !== "listening") {
           showPill(data.summary);
           speakText(data.summary);
+          return;
         }
       }
     } catch {}
+    if (state === "thinking") setState("idle");
   }
 
   function targetElement(el, delayMs) {
@@ -174,8 +194,8 @@
     clearHighlight();
     activeEl = el; lastTarget = el;
     el.classList.add("av-hl");
-    moodIdx = pickMoodForText(el.innerText || el.getAttribute("href") || "");
-    if (state !== "listening" && state !== "thinking") {
+    moodIdx = pickMoodForText(el.innerText || "");
+    if (state !== "listening") {
       dwellTimer = setTimeout(() => { if (activeEl === el && state !== "listening") inspectElement(el); }, delayMs);
     }
   }
@@ -192,11 +212,10 @@
 
   document.addEventListener("mousemove", (e) => {
     lastMove = Date.now();
-    lastMouseX = e.clientX; lastMouseY = e.clientY;
     if (inWelcome || hovering) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
-    const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article") : null;
-    if (target) targetElement(target, 750);
+    const target = findConceptTarget(el);
+    if (target) targetElement(target, 700);
     const cx = x + 58, cy = y + 58;
     if (Math.hypot(e.clientX - cx, e.clientY - cy) < 165) return;
     canvas.classList.remove("sleeping");
@@ -209,15 +228,14 @@
     if (inWelcome || state === "listening") return;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
-      const el = document.elementFromPoint(lastMouseX, lastMouseY) || document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-      const target = el && !wrap.contains(el) && !pill.contains(el) ? el.closest("a,button,h1,h2,h3,[role='button'],article") : null;
+      const target = findVisibleCenterConcept();
       if (target) targetElement(target, 250);
     }, 850);
   }, { passive: true });
 
   function posPill() {
     if (!pill.classList.contains("show")) return;
-    const pw = pill.offsetWidth || 260, ph = pill.offsetHeight || 52;
+    const pw = pill.offsetWidth || 250, ph = pill.offsetHeight || 48;
     let px = x - pw - 10; if (px < 12) px = x + 124;
     px = Math.max(12, Math.min(innerWidth - pw - 12, px));
     let py = Math.max(12, Math.min(innerHeight - ph - 12, y + 14));
@@ -237,7 +255,7 @@
 
   function render() {
     const mood = MOODS[moodIdx];
-    t += (state === "thinking" ? 0.045 : state === "speaking" ? 0.055 : state === "listening" ? 0.036 : 0.018) * mood.speed;
+    t += (state === "thinking" ? 0.065 : state === "speaking" ? 0.055 : state === "listening" ? 0.036 : 0.018) * mood.speed;
     x += (tx - x) * 0.05; y += (ty - y) * 0.05;
     wrap.style.transform = `translate3d(${x}px,${y}px,0)`;
     if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
@@ -270,7 +288,7 @@
     ctx.clearRect(0, 0, 232, 232);
     const cx = 116, cy = 116;
     const pal = state === "listening" ? ["rgba(56,189,248,0.62)", "rgba(168,85,247,0.34)", "rgba(56,189,248,0)"]
-              : state === "thinking" ? ["rgba(168,85,247,0.62)", "rgba(59,130,246,0.34)", "rgba(168,85,247,0)"]
+              : state === "thinking" ? ["rgba(168,85,247,0.7)", "rgba(56,189,248,0.4)", "rgba(168,85,247,0)"]
               : mood.pal;
 
     for (let layer = 0; layer < 3; layer++) {
@@ -298,6 +316,17 @@
       ctx.fillStyle = grad; ctx.fill(); ctx.restore();
     }
 
+    // Distinct spinning thinking ring animation
+    if (state === "thinking") {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 2.8);
+      ctx.strokeStyle = "rgba(192,132,252,0.9)"; ctx.lineWidth = 3.5; ctx.setLineDash([20, 14]);
+      ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+      ctx.rotate(-t * 4.5);
+      ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 2.5; ctx.setLineDash([12, 18]);
+      ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
     if (inWelcome || state === "speaking" || state === "listening" || mood.shape === "happy") {
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.55);
       const beam = ctx.createLinearGradient(-86, 0, 86, 0);
@@ -314,7 +343,7 @@
 
     const pts = [];
     for (const p of particles) {
-      p.a += p.sp * mood.speed * (state === "thinking" ? 2.2 : state === "speaking" ? 1.7 : 1);
+      p.a += p.sp * mood.speed * (state === "thinking" ? 2.8 : state === "speaking" ? 1.7 : 1);
       const pr = p.r + Math.sin(t * 2 + p.ph) * (mood.shape === "angry" ? 12 : 6);
       const px = cx + Math.cos(p.a) * pr, py = cy + Math.sin(p.a) * pr;
       pts.push([px, py]);
@@ -355,9 +384,8 @@
   }
 
   async function initWelcome() {
-    let micOk = false;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((tr) => tr.stop()); micOk = true; } catch {}
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((tr) => tr.stop()); } catch {}
     }
     if (!localStorage.getItem(VKEY)) {
       localStorage.setItem(VKEY, "1");
@@ -374,8 +402,6 @@
         canvas.classList.remove("welcome");
         tx = innerWidth - 138; ty = innerHeight - 158;
       }, 6500);
-    } else if (!micOk) {
-      showPill("Click the orb to enable your mic and talk with me.");
     }
   }
   initWelcome();
@@ -387,7 +413,7 @@
     speakToken++;
     if (audio) { audio.pause(); audio = null; }
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { showPill("Allow microphone access in your browser, then click the orb."); setState("idle"); return; }
+    catch { showPill("Allow microphone access in your browser, then tap me to talk."); setState("idle"); return; }
     chunks = [];
     const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "";
     rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
@@ -400,11 +426,11 @@
         const sttRes = await fetchRetry(`${API}/api/stt`, { method: "POST", body: fd });
         const sttData = await sttRes.json();
         const txt = (sttData.text || "").trim();
-        if (!txt) { showPill("Didn't catch that — click the orb to speak."); setState("idle"); return; }
+        if (!txt) { showPill("Didn't catch that — tap me to speak."); setState("idle"); return; }
         showPill(`"${txt}"`);
         const chatRes = await fetchRetry(`${API}/api/chat`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 3000), history })
+          body: JSON.stringify({ message: txt, page_url: location.href, page_text: (document.body.innerText || "").slice(0, 2500), history })
         });
         const cd = await chatRes.json();
         const reply = cd.reply || cd.error || "Sorry, something went wrong.";
@@ -414,9 +440,9 @@
         try { sessionStorage.setItem(HKEY, JSON.stringify(history)); } catch {}
         showPill(reply);
         await speakText(reply);
-      } catch (err) { showPill(`Error: ${err.message || "try clicking the orb again"}`); setState("idle"); }
+      } catch (err) { showPill(`Error: ${err.message || "tap me to try again"}`); setState("idle"); }
     };
-    rec.start(); setState("listening"); showPill("Listening… click the orb when done.");
+    rec.start(); setState("listening"); showPill("Listening… tap me when done.");
     timer = setTimeout(stopRec, 12000);
   }
 
