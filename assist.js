@@ -1,11 +1,27 @@
 (() => {
   const host = location.hostname.toLowerCase();
-  if (host.includes("market.") || window.__AV_ORB_V18__) return;
-  window.__AV_ORB_V18__ = true;
+  if (host.includes("market.") || window.__AV_ORB_V19__) return;
+  window.__AV_ORB_V19__ = true;
+
+  function applyAdaFixes() {
+    if (!document.documentElement.lang) document.documentElement.lang = "en";
+    document.querySelectorAll("img:not([alt])").forEach((img) => img.setAttribute("alt", ""));
+    document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']),select,textarea").forEach((el) => {
+      if (!el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby") && !(el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`))) {
+        el.setAttribute("aria-label", el.getAttribute("placeholder") || el.getAttribute("name") || "Form input");
+      }
+    });
+    document.querySelectorAll("button,a").forEach((el) => {
+      if (!el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby") && !(el.textContent || "").trim()) {
+        el.setAttribute("aria-label", el.getAttribute("title") || (el.tagName === "BUTTON" ? "Button" : "Link"));
+      }
+    });
+  }
 
   function boot() {
     if (!document.body) return;
-    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v18_" + host;
+    applyAdaFixes();
+    const API = "https://assist.advalorem.io", HKEY = "av_hist_v2", VKEY = "av_welcomed_v19_" + host;
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let history = [];
     try { history = JSON.parse(sessionStorage.getItem(HKEY) || "[]"); } catch {}
