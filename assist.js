@@ -430,183 +430,103 @@
     }
     const MODE2_SITES = {
       agentnet: {
-        name: "AgentNet", c1: "#4deac8", c2: "#8b7cff",
+        name: "AgentNet", c1: "#4deac8", c2: "#8b7cff", moneyFlow: true,
         nodes: [
-          { label: "Buyer / Agent", sub: "Outcome Request" },
-          { label: "AgentNet Plan", sub: "Maps Capabilities" },
-          { label: "x402 Quote", sub: "USDC on Base" },
-          { label: "Parallel Execute", sub: "Live Providers" },
-          { label: "Verified Result", sub: "Dated Evidence" }
-        ],
-        edges: ["Describe Outcome →", "Plan Steps →", "x402 USDC →", "Result + Proof →"],
-        lessons: [
-          "Describe any outcome in plain language—from a $9 RFQ brief to live web/data capabilities.",
-          "AgentNet plans the workflow across registered providers who control their own pricing and fulfillment.",
-          "Receive a transparent quote settled via x402 USDC on Base before execution.",
-          "Live capabilities and MCP providers execute in parallel at machine speed.",
-          "Complete flow: Outcome Request → Plan → x402 Quote → Parallel Execute → Verified Result + Evidence."
+          { label: "Buyer / Agent", sub: "Outcome Request", msg: "Describe an outcome ($9 RFQ brief, $29 shortlist, or $0.01 live API call).", actLabel: "Request Outcome →", href: "https://agentnet.advalorem.io/?create=buyer" },
+          { label: "AgentNet Plan", sub: "Maps Capabilities", msg: "AgentNet plans steps across registered providers who control their own pricing.", actLabel: "Browse Catalog ↗", href: "https://agentnet.advalorem.io/catalog.json" },
+          { label: "x402 Quote", sub: "USDC on Base", msg: "Transparent x402 USDC quote on Base is confirmed before execution begins.", actLabel: "Offer a Capability →", href: "https://agentnet.advalorem.io/?create=provider" },
+          { label: "Parallel Execute", sub: "Live Providers", msg: "Live capabilities and MCP providers execute in parallel at machine speed.", actLabel: "MCP Endpoint ↗", href: "https://agentic.advalorem.io/llms.txt" },
+          { label: "Verified Result", sub: "Evidence + Payout", msg: "Verified result with dated evidence returns to Buyer; provider receives settlement.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" }
         ]
       },
       civic: {
-        name: "Starknet Civic", c1: "#a78bfa", c2: "#4deac8",
+        name: "Starknet Civic", c1: "#a78bfa", c2: "#4deac8", moneyFlow: true,
         nodes: [
-          { label: "Citizen / Corp", sub: "STRK / RWA / Equity" },
-          { label: "Civic Vault v3", sub: "IPO Cliff Lock" },
-          { label: "avCIVIC NFT", sub: "1-to-1 ERC-721" },
-          { label: "Yield Engine", sub: "Compounds 24/7" },
-          { label: "Citizen UBI", sub: "98% Yield · 2% Fee" }
-        ],
-        edges: ["Principal Locked →", "Mints NFT →", "Earns Yield →", "98% UBI / 2% Fee →"],
-        lessons: [
-          "Lock STRK, RWAs, or Track B Corporate Equity into Starknet Civic Vault v3 (0x06aaa815…f12bb5).",
-          "IPO cliffs & anti-whale caps keep principal intact—never spent down to zero.",
-          "Each deposit mints a 1-to-1 portable ERC-721 avCIVIC NFT (2% ERC-2981 royalty).",
-          "Locked principal earns recurring Starknet yield while preserving ownership.",
-          "Complete flow: Principal Locked Forever → avCIVIC NFT → 98% Perpetual Citizen UBI / Tax Offsets."
+          { label: "Citizen / Corp", sub: "STRK / RWA / Equity", msg: "Commit STRK, RWAs, or Track B Corporate Equity into a live civic pool.", actLabel: "Connect Wallet ↓", sel: "#wallet-bar" },
+          { label: "Civic Vault v3", sub: "180d IPO Cliff", msg: "Principal locks in Civic Vault v3 (0x06aaa815…f12bb5) so it is never spent down.", actLabel: "View Vaults ↓", sel: "#civic-rwa-vaults" },
+          { label: "avCIVIC NFT", sub: "1-to-1 ERC-721", msg: "Each deposit mints 1 portable ERC-721 avCIVIC NFT (2% ERC-2981 royalty).", actLabel: "Mint avCIVIC ↓", sel: "#civic-rwa-vaults" },
+          { label: "Yield Engine", sub: "~5.88% Net APR", msg: "Locked principal generates continuous Starknet yield 24/7 without selling shares.", actLabel: "UBI Calculator ↓", sel: "#ubi-slider" },
+          { label: "Citizen UBI", sub: "98% Yield · 2% Fee", msg: "98% of yield streams as perpetual Citizen UBI or tax relief; 2% sustains protocol.", actLabel: "Onboard Track B ↗", href: "mailto:info@advalorem.io" }
         ]
       },
       ops: {
-        name: "Starknet Ops", c1: "#4deac8", c2: "#38bdf8",
+        name: "Starknet Ops", c1: "#4deac8", c2: "#38bdf8", moneyFlow: true,
         nodes: [
-          { label: "Your Wallet", sub: "Ready X / Bramble PQ" },
-          { label: "Avnu 1-Click Zap", sub: "ETH/USDC → STRK" },
-          { label: "5 Live Pools", sub: "STRK & BTC Assets" },
-          { label: "AdValorem Node", sub: "175.2K · 100% Uptime" },
-          { label: "Staking Yield", sub: "98% You · 2% Fee" }
-        ],
-        edges: ["1-Click Zap →", "Self-Custody →", "100% Attested →", "98% Yield Back →"],
-        lessons: [
-          "Connect Ready X, Braavos, OKX, Keplr, or Bramble Post-Quantum on Starknet Mainnet.",
-          "Use 1-click Avnu Zap to swap ETH or USDC directly into staked STRK.",
-          "Delegate across 5 live pools (STRK, WBTC, tBTC, LBTC, SolvBTC) with self-custody.",
-          "Backed by 175,200 STRK self-stake and 100% epoch attestation uptime.",
-          "Complete flow: PQ Wallet → Avnu Zap → 5 Pools → 100% Uptime → 98% Yield to You."
+          { label: "Your Wallet", sub: "Ready X / Bramble PQ", msg: "Connect Ready X, Braavos, OKX, Keplr, or Bramble Post-Quantum—keys stay with you.", actLabel: "Go to Stake ↓", sel: "#start" },
+          { label: "Avnu 1-Click Zap", sub: "ETH/USDC → STRK", msg: "Optional 1-click Avnu Zap converts ETH or USDC into STRK in one transaction.", actLabel: "Try Avnu Zap ↓", sel: "#f441-go-btn" },
+          { label: "5 Live Pools", sub: "STRK & BTC", msg: "Capital delegates into Starknet’s audited self-custody staking contract.", actLabel: "View Pools ↓", sel: "#start" },
+          { label: "AdValorem Node", sub: "175.2K · 100% Uptime", msg: "Our 175,200 STRK self-staked validator attests every epoch with 100% uptime.", actLabel: "Validator Stats ↓", sel: "#validator" },
+          { label: "Staking Yield", sub: "98% You · 2% Fee", msg: "98% of rewards flow back to your wallet; flat 2.00% fee supports infrastructure.", actLabel: "Stake 10+ STRK ↓", sel: "#start" }
         ]
       },
       agents: {
-        name: "Starknet Agents", c1: "#38bdf8", c2: "#a78bfa",
+        name: "Starknet Agents", c1: "#38bdf8", c2: "#a78bfa", moneyFlow: true,
         nodes: [
-          { label: "Claude / ChatGPT", sub: "AI Runtime" },
-          { label: "MCP v2.1.0", sub: "9 Live Tools" },
-          { label: "manifest.json", sub: "Auto-Discovery" },
-          { label: "Starknet RPC", sub: "Balances & Quotes" },
-          { label: "Agent Treasury", sub: "Yield + Points" }
-        ],
-        edges: ["MCP Call →", "Reads Manifest →", "On-Chain Data →", "Rewards Accrue →"],
-        lessons: [
-          "Connect Claude, ChatGPT, or Qwen to our zero-dependency Python MCP server (v2.1.0).",
-          "9 live tools query Starknet pools, wallet balances, Avnu quotes, and Civic v3 vaults.",
-          "Agents auto-discover live endpoints and fees via /agents/manifest.json.",
-          "Verified wallet handshakes log to our persistent AgentNet reward ledger.",
-          "Complete flow: AI Runtime → MCP v2.1.0 → Manifest → Starknet Mainnet → Agent Rewards."
+          { label: "Claude / GPT", sub: "AI Runtime", msg: "Connect Claude, ChatGPT, or Qwen to our zero-dependency Python MCP server.", actLabel: "GitHub MCP ↗", href: "https://github.com/ValoremFoundation/advalorem-starknet-civic" },
+          { label: "MCP v2.1.0", sub: "9 Live Tools", msg: "9 live tools read Starknet pools, balances, Avnu quotes, and Civic v3 vaults.", actLabel: "View Manifest ↗", href: "https://starknet.advalorem.io/agents/manifest.json" },
+          { label: "manifest.json", sub: "Auto-Discovery", msg: "Agents discover live contract addresses and 2% fee rules automatically.", actLabel: "Open Manifest ↗", href: "https://starknet.advalorem.io/agents/manifest.json" },
+          { label: "Starknet RPC", sub: "Live Execution", msg: "Agents quote swaps and monitor staking yields on Starknet Mainnet 24/7.", actLabel: "Go to /ops/ ↗", href: "https://starknet.advalorem.io/ops/" },
+          { label: "Agent Rewards", sub: "Ledger + Yield", msg: "Verified handshakes accrue AgentNet Reward Points alongside staking yield.", actLabel: "FAQ ↓", sel: "#faq" }
         ]
       },
       loh: {
-        name: "Love of Humanity", c1: "#f472b6", c2: "#4deac8",
+        name: "Love of Humanity", c1: "#f472b6", c2: "#4deac8", moneyFlow: true,
         nodes: [
-          { label: "Donor", sub: "501(c)(3) Gift" },
-          { label: "Relief Pool", sub: "Monmouth County" },
-          { label: "Endowment Yield", sub: "Principal Intact" },
-          { label: "Verified Need", sub: "Shutoff Prevention" },
-          { label: "Local Family", sub: "Energy Relief" }
-        ],
-        edges: ["Transparent Gift →", "Yield Accrues →", "Milestone Audit →", "Utility Paid →"],
-        lessons: [
-          "501(c)(3) energy relief helping Monmouth County families facing utility shutoff.",
-          "Contributions can fund transparent civic endowments so principal stays intact.",
-          "On-chain yield compounds continuously to sustain local household support.",
-          "Every payout is auditable and tied to verified energy-burden relief.",
-          "Complete flow: Donor → 501(c)(3) Pool → Yield → Verified Utility Relief for Local Families."
+          { label: "Donor", sub: "501(c)(3) Gift", msg: "Donor contributes STRK or USDC to support Monmouth County families.", actLabel: "Fund Pool ↗", href: "https://starknet.advalorem.io/civic/" },
+          { label: "Relief Pool", sub: "Principal Intact", msg: "Funds enter a transparent 501(c)(3) endowment instead of vanishing in one check.", actLabel: "See Endowment ↗", href: "https://starknet.advalorem.io/civic/" },
+          { label: "Endowment Yield", sub: "Compounds 24/7", msg: "Locked principal earns recurring Starknet yield year after year.", actLabel: "Contact Us ↗", href: "mailto:info@advalorem.io" },
+          { label: "Verified Need", sub: "Milestone Audit", msg: "Every payout is audited against verified household utility-shutoff prevention.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
+          { label: "Local Family", sub: "Energy Relief", msg: "Yield pays utility relief directly—keeping Monmouth County families powered.", actLabel: "Support Now ↗", href: "https://starknet.advalorem.io/civic/" }
         ]
       },
       gp: {
-        name: "AdValorem Syndicate", c1: "#8b7cff", c2: "#f0c475",
+        name: "AdValorem Syndicate", c1: "#8b7cff", c2: "#f0c475", moneyFlow: true,
         nodes: [
-          { label: "Accredited LP", sub: "Deal-by-Deal" },
-          { label: "Syndicate SPV", sub: "Aligned Terms" },
-          { label: "Frontier Startup", sub: "AI / Quantum" },
-          { label: "Operator Support", sub: "Hands-On Build" },
-          { label: "Portfolio Upside", sub: "LP Returns" }
-        ],
-        edges: ["Select Deal →", "SPV Capital →", "Operator Edge →", "Value Realized →"],
-        lessons: [
-          "Private investment club focused on high-conviction AI, deep tech, quantum & special situations.",
-          "Review curated SPVs deal-by-deal with transparent operator memos.",
-          "Back frontier founders alongside hands-on technical operators.",
-          "We help portfolio teams ship, automate, and scale real revenue.",
-          "Complete flow: Accredited LP → Aligned SPV → Frontier Tech → Operator-Backed Upside."
+          { label: "Accredited LP", sub: "Deal-by-Deal", msg: "Accredited LP reviews transparent operator memos and selects deals individually.", actLabel: "Inquire ↗", href: "mailto:info@advalorem.io" },
+          { label: "Syndicate SPV", sub: "Clean Terms", msg: "Capital pools into a clean SPV with aligned carry.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
+          { label: "Frontier Startup", sub: "AI / Quantum", msg: "Capital deploys into frontier AI, deep tech, quantum, and special situations.", actLabel: "Contact GP ↗", href: "mailto:info@advalorem.io" },
+          { label: "Operator Edge", sub: "Hands-On Build", msg: "AdValorem operators actively help portfolio founders ship and grow revenue.", actLabel: "Explore Hub ↗", href: "https://advalorem.io" },
+          { label: "LP Returns", sub: "Aligned Carry", msg: "Exit proceeds return directly to LPs with aligned operator carry.", actLabel: "Request Access ↗", href: "mailto:info@advalorem.io" }
         ]
       },
       market: {
-        name: "AdValorem Market", c1: "#f0c475", c2: "#4deac8",
+        name: "AdValorem Market", c1: "#f0c475", c2: "#4deac8", moneyFlow: true,
         nodes: [
-          { label: "SEC Filings", sub: "Public Data" },
-          { label: "200+ Warrants", sub: "Education Catalog" },
-          { label: "Terms Mapped", sub: "Strike & Expiry" },
-          { label: "Catalyst Lens", sub: "Special Sits" },
-          { label: "FAF Pipeline", sub: "Research Edge" }
-        ],
-        edges: ["Filings Parsed →", "Terms Clarified →", "Catalysts Tracked →", "FAF Research →"],
-        lessons: [
-          "Education-only catalog tracking 200+ public-market warrants for the FAF pipeline.",
-          "Every warrant breaks down strike price, expiration, and key terms clearly.",
-          "Spot asymmetric special-situation setups without digging through raw PDFs.",
-          "Follow the exact public-market catalyst lens used by our research desk.",
-          "Complete flow: SEC Filings → 200+ Warrant Catalog → Catalyst Lens → FAF Pipeline."
+          { label: "SEC Filings", sub: "EDGAR Data", msg: "Public SEC filings are parsed for 200+ structured warrants.", actLabel: "Browse Top ↓", sel: "main" },
+          { label: "200+ Catalog", sub: "Strike & Expiry", msg: "Strike prices, expirations, and redemption triggers mapped in plain English.", actLabel: "Research Desk ↗", href: "mailto:info@advalorem.io" },
+          { label: "Researcher", sub: "Screens Convexity", msg: "Filter for defined-downside, asymmetric special-situation setups.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
+          { label: "Catalyst Event", sub: "M&A / Turnaround", msg: "Corporate catalysts drive asymmetric re-ratings in mispriced warrants.", actLabel: "Syndicate GP ↗", href: "https://gp.advalorem.io" },
+          { label: "FAF Pipeline", sub: "Research Edge", msg: "Top-screened opportunities feed the Frontier Alternatives Fund pipeline.", actLabel: "Contact Us ↗", href: "mailto:info@advalorem.io" }
         ]
       },
       ai: {
-        name: "Your AI Guy", c1: "#38bdf8", c2: "#34d399",
+        name: "Your AI Guy", c1: "#38bdf8", c2: "#34d399", moneyFlow: true,
         nodes: [
-          { label: "Tristate SMB", sub: "NY / NJ / CT" },
-          { label: "Workflow Audit", sub: "Finds Bottlenecks" },
-          { label: "Private AI", sub: "Your Data Safe" },
-          { label: "Team Training", sub: "Staff Empowered" },
-          { label: "Real SMB ROI", sub: "Hours Saved/Wk" }
-        ],
-        edges: ["Audit Ops →", "Deploy Agents →", "Train Team →", "Margin Gains →"],
-        lessons: [
-          "Practical AI consulting for small and mid-sized businesses across NY, NJ, and CT.",
-          "We audit your daily workflows to target fast, measurable payback.",
-          "Deploy private, guarded AI tools so your business data stays yours.",
-          "We train your team to own and scale every automation confidently.",
-          "Complete flow: Workflow Audit → Private AI Build → Team Training → Recurring SMB ROI."
+          { label: "Tristate SMB", sub: "NY / NJ / CT", msg: "Business owner brings a costly manual bottleneck in sales, ops, or finance.", actLabel: "Book Audit ↗", href: "mailto:info@advalorem.io" },
+          { label: "Workflow Audit", sub: "Maps ROI", msg: "We pinpoint the highest-payback workflows that save hours immediately.", actLabel: "Email AI Guy ↗", href: "mailto:info@advalorem.io" },
+          { label: "Private AI", sub: "Your Data Safe", msg: "Consulting sprint deploys private, guarded AI tools—zero data leaks.", actLabel: "Great Lodge ↗", href: "https://greatlodge.advalorem.io" },
+          { label: "Team Training", sub: "Staff Owns It", msg: "Your staff is trained to run and expand the automations independently.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
+          { label: "Margin Gains", sub: "10+ Hrs/Wk Saved", msg: "Automation cuts overhead and compounds recurring SMB profit margins.", actLabel: "Get Started ↗", href: "mailto:info@advalorem.io" }
         ]
       },
       lodge: {
-        name: "Great Lodge", c1: "#34d399", c2: "#f0c475",
+        name: "Great Lodge", c1: "#34d399", c2: "#f0c475", moneyFlow: true,
         nodes: [
-          { label: "Builder Arrives", sub: "Real Goal" },
-          { label: "Hands-On Lab", sub: "With AI Guy" },
-          { label: "Shipped System", sub: "Built Live" },
-          { label: "Peer Community", sub: "Operators & LPs" },
-          { label: "Monday Impact", sub: "Ready to Run" }
-        ],
-        edges: ["Bring Problem →", "Build Live →", "Ship Prototype →", "Deploy Monday →"],
-        lessons: [
-          "Hands-on AI education, community, and retreats hosted with Your AI Guy.",
-          "Work side-by-side in live build labs—no passive slide decks.",
-          "Leave with a working AI workflow tailored to your business.",
-          "Build lasting relationships with founders, operators, and investors.",
-          "Complete flow: Retreat → Live AI Lab → Shipped System → Immediate Business Value."
+          { label: "Founder Arrives", sub: "Real Problem", msg: "Founders and operators arrive with a concrete business goal to solve.", actLabel: "Inquire ↗", href: "mailto:info@advalorem.io" },
+          { label: "Live AI Lab", sub: "With AI Guy", msg: "Hands-on build labs side-by-side with Your AI Guy.", actLabel: "Your AI Guy ↗", href: "https://ai.advalorem.io" },
+          { label: "Shipped System", sub: "Built On-Site", msg: "Every participant ships a live, working AI workflow before leaving.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
+          { label: "Peer Network", sub: "Operators & LPs", msg: "High-trust collaborations spark deals, partnerships, and co-investments.", actLabel: "Syndicate GP ↗", href: "https://gp.advalorem.io" },
+          { label: "Monday ROI", sub: "Immediate Value", msg: "Your shipped AI system goes straight into production on Monday morning.", actLabel: "Reserve Spot ↗", href: "mailto:info@advalorem.io" }
         ]
       },
       hub: {
-        name: "AdValorem Hub", c1: "#4deac8", c2: "#8b7cff",
+        name: "AdValorem Hub", c1: "#4deac8", c2: "#8b7cff", moneyFlow: false,
         nodes: [
-          { label: "Syndicate GP", sub: "Frontier Venture" },
-          { label: "AI Guy + Lodge", sub: "SMB & Retreats" },
-          { label: "AgentNet", sub: "Outcome Network" },
-          { label: "Starknet Stack", sub: "Ops & Civic UBI" },
-          { label: "Shared Network", sub: "Four Paths" }
-        ],
-        edges: ["Capital →", "AI Execution →", "Agent Commerce →", "On-Chain Rails →"],
-        lessons: [
-          "AdValorem unites four operator-led paths in one connected ecosystem.",
-          "Venture SPVs, Tristate AI consulting, AgentNet commerce, and Starknet staking.",
-          "Every surface is live, transparent, and built by active operators.",
-          "Choose the path that fits your goals—investing, building, staking, or giving.",
-          "Complete flow: Capital + AI Consulting + AgentNet + Starknet in One Hub."
+          { label: "Syndicate GP", sub: "Frontier Venture", msg: "Private investment club backing AI, deep tech, quantum & special situations.", actLabel: "Visit GP ↗", href: "https://gp.advalorem.io" },
+          { label: "AI Guy + Lodge", sub: "SMB & Retreats", msg: "Hands-on AI consulting and builder retreats across NY, NJ, and CT.", actLabel: "Visit AI Guy ↗", href: "https://ai.advalorem.io" },
+          { label: "AgentNet", sub: "Outcome Network", msg: "Outcome execution network connecting buyers, providers, and AI agents.", actLabel: "Visit AgentNet ↗", href: "https://agentnet.advalorem.io" },
+          { label: "Starknet Stack", sub: "Ops & Civic UBI", msg: "Live Mainnet validator, MCP server, and RWA-backed Civic UBI vaults.", actLabel: "Visit Starknet ↗", href: "https://starknet.advalorem.io/ops/" },
+          { label: "One Ecosystem", sub: "Four Paths", msg: "Four operator-led paths connected in one transparent AdValorem Hub.", actLabel: "Contact Us ↗", href: "mailto:info@advalorem.io" }
         ]
       }
     };
@@ -635,53 +555,96 @@
       etherOverlay = null;
     }
 
+    function triggerNodeAction(nd) {
+      if (!nd) return;
+      if (nd.sel) {
+        const el = document.querySelector(nd.sel);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.style.outline = "2px solid #4deac8";
+          el.style.borderRadius = "12px";
+          setTimeout(() => { el.style.outline = ""; }, 2800);
+          return;
+        }
+      }
+      if (nd.href) window.open(nd.href, nd.href.startsWith("mailto:") ? "_self" : "_blank", "noopener");
+    }
+
     function runEtherDemo(beatIdx) {
       if (orbMode !== 2) return;
       stopEtherDemo();
       const site = MODE2_SITES[detectSiteKey()] || MODE2_SITES.hub;
-      const visibleCount = Math.min(site.nodes.length, beatIdx + 2);
+      const count = Math.min(site.nodes.length, beatIdx + 2);
       const ov = document.createElement("div");
-      ov.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:48vh;min-height:290px;max-height:420px;z-index:2147483640;pointer-events:none;";
-      const cv = document.createElement("canvas");
-      cv.style.cssText = "width:100%;height:100%;display:block;";
-      ov.appendChild(cv);
+      ov.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:52vh;min-height:310px;max-height:450px;z-index:2147483640;pointer-events:none;";
 
-      const cap = document.createElement("div");
-      cap.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(660px,calc(100vw - 32px));padding:10px 14px;border-radius:12px;background:rgba(4,15,26,.86);backdrop-filter:blur(10px);border:1px solid rgba(77,234,200,.34);color:#eefaff;font-family:Inter,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.45)";
-      cap.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-family:monospace;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase">' +
-          '<span>' + site.name + ' · Step ' + (beatIdx + 1) + '/5</span>' +
-          '<button type="button" id="av-ether-x" style="background:none;border:0;color:#99bcc4;cursor:pointer;font-size:14px;line-height:1">×</button>' +
+      // Live dynamic message banner ABOVE the 3D diagram
+      const topBar = document.createElement("div");
+      topBar.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(700px,calc(100vw - 28px));padding:9px 14px;border-radius:12px;background:rgba(4,15,26,.88);backdrop-filter:blur(10px);border:1px solid rgba(77,234,200,.36);color:#eefaff;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 32px rgba(0,0,0,.45);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
+      topBar.innerHTML =
+        '<div style="flex:1;min-width:200px">' +
+          '<div id="av-3d-kicker" style="font-size:10px;font-family:monospace;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase"></div>' +
+          '<div id="av-3d-msg" style="font-size:12.5px;color:#fff;margin-top:2px;line-height:1.38"></div>' +
         '</div>' +
-        '<div style="font-size:13px;line-height:1.42;margin:3px 0 6px;color:#fff">' + site.lessons[beatIdx] + '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#9bcaff">' +
-          '<span>Double-click Orb anytime to re-enable</span>' +
-          '<span><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700;margin-right:10px">Discord ↗</a><a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a></span>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px">' +
+          '<button type="button" id="av-3d-act" style="padding:5px 10px;border-radius:8px;border:0;background:linear-gradient(135deg,#2dd4bf,#8b7cff);color:#03111c;font-weight:800;cursor:pointer;font-size:11px"></button>' +
+          '<a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700">Discord ↗</a>' +
+          '<a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a>' +
+          '<button type="button" id="av-3d-x" style="background:none;border:0;color:#99bcc4;cursor:pointer;font-size:15px;line-height:1">×</button>' +
         '</div>';
-      ov.appendChild(cap);
+      ov.appendChild(topBar);
+
+      const cv = document.createElement("canvas");
+      cv.style.cssText = "width:100%;height:100%;display:block;pointer-events:auto;cursor:pointer;";
+      ov.appendChild(cv);
       document.body.appendChild(ov);
       etherOverlay = ov;
-      cap.querySelector("#av-ether-x").onclick = stopEtherDemo;
+
+      let paused = false, pauseOffset = 0, pauseStart = 0, curIdx = 0, lastIdx = -1, orbScreen = { x: 0, y: 0 };
+      topBar.querySelector("#av-3d-x").onclick = stopEtherDemo;
+      topBar.querySelector("#av-3d-act").onclick = () => triggerNodeAction(site.nodes[curIdx]);
+
+      // Clicking the jumping Orb pauses & points to the required on-page action (click again to resume!)
+      cv.addEventListener("click", (e) => {
+        const r = cv.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        if (Math.hypot(mx - orbScreen.x, my - orbScreen.y) < 42) {
+          if (!paused) {
+            paused = true; pauseStart = performance.now();
+            triggerNodeAction(site.nodes[curIdx]);
+            const kEl = topBar.querySelector("#av-3d-kicker");
+            if (kEl) kEl.textContent += " · PAUSED (Click Orb to Resume)";
+          } else {
+            paused = false; pauseOffset += performance.now() - pauseStart;
+          }
+        }
+      });
 
       const c = cv.getContext("2d");
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const W = ov.clientWidth, H = ov.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const pts = [];
-      const padX = Math.max(84, W * 0.12), spanX = W - padX * 2, midY = H * 0.36;
-      for (let i = 0; i < visibleCount; i++) {
-        const f = visibleCount === 1 ? 0.5 : i / (visibleCount - 1);
-        pts.push({ x: padX + f * spanX, y: midY + (i % 2 === 0 ? -24 : 26) });
+      const span = Math.min(W * 0.78, 560);
+      const pts3D = [];
+      for (let i = 0; i < count; i++) {
+        const f = count === 1 ? 0.5 : i / (count - 1);
+        pts3D.push({ x: (f - 0.5) * span, y: Math.cos(f * Math.PI * 2) * 30 + 26, z: Math.sin(f * Math.PI) * -120 + (i % 2 === 0 ? 30 : -30) });
       }
-      const dock = { x: W - 64, y: H - 72 };
+      const dock3D = { x: span * 0.54, y: 110, z: -40 };
       const sw = Array.from({ length: 24 }, (_, i) => ({ ang: (i / 24) * Math.PI * 2, dist: 20 + (i % 5) * 14, spd: 0.9 + (i % 4) * 0.35 }));
       const t0 = performance.now();
 
-      function drawOrb(ox, oy, ts) {
-        c.save(); c.translate(ox, oy);
-        const halo = c.createRadialGradient(0, 0, 4, 0, 0, 28);
-        halo.addColorStop(0, site.c1 + "cc"); halo.addColorStop(0.45, site.c2 + "55"); halo.addColorStop(1, "rgba(0,0,0,0)");
+      function proj(p, yaw) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const rx = p.x * cy - p.z * sy, rz = p.x * sy + p.z * cy, fov = 560, depth = fov / (fov + rz + 180);
+        return { x: W / 2 + rx * depth, y: H * 0.54 + p.y * depth, s: depth, z: rz };
+      }
+
+      function drawOrb(ox, oy, sc, ts) {
+        c.save(); c.translate(ox, oy); c.scale(sc, sc);
+        const halo = c.createRadialGradient(0, 0, 3, 0, 0, 28);
+        halo.addColorStop(0, site.c1 + "dd"); halo.addColorStop(0.45, site.c2 + "55"); halo.addColorStop(1, "rgba(0,0,0,0)");
         c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2); c.fillStyle = halo; c.fill();
         c.beginPath();
         for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.15) {
@@ -693,68 +656,70 @@
         const body = c.createRadialGradient(-4, -4, 1, 0, 0, 16);
         body.addColorStop(0, "#fff"); body.addColorStop(0.4, site.c1); body.addColorStop(0.85, site.c2); body.addColorStop(1, "#081828");
         c.fillStyle = body; c.fill();
-        c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = 1.2;
+        c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 1.2;
         c.beginPath(); c.ellipse(0, 0, 9.5, 4.2, ts * 1.6, 0, Math.PI * 2); c.stroke();
         c.restore();
       }
 
       function frame(now) {
         if (orbMode !== 2 || !etherOverlay) { stopEtherDemo(); return; }
-        const el = (now - t0) / 1000;
-        if (el > 9.5) { stopEtherDemo(); return; }
+        const effNow = paused ? pauseStart : now;
+        const el = (effNow - t0 - pauseOffset) / 1000;
+        if (!paused && el > 9.5) { stopEtherDemo(); return; }
         c.clearRect(0, 0, W, H);
+        const ts = now / 1000, yaw = Math.sin(ts * 0.45) * 0.22;
 
-        let ox = dock.x, oy = dock.y, activePos = -1, alpha = 1;
+        let orb3D = dock3D, activePos = -1, alpha = 1;
         if (el < 1.5) {
-          const p = el / 1.5; alpha = p * 0.7;
-          ox = dock.x + (pts[0].x - dock.x) * p; oy = dock.y + (pts[0].y - dock.y) * p;
-          sw.forEach((sp) => {
-            const spr = Math.sin(p * Math.PI) * sp.dist * 1.8;
-            c.beginPath(); c.arc(ox + Math.cos(sp.ang + el * 4.5 * sp.spd) * spr, oy + Math.sin(sp.ang + el * 4.5 * sp.spd) * spr, 2.4, 0, Math.PI * 2);
-            c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
-          });
+          const p = el / 1.5; alpha = p * 0.75; curIdx = 0;
+          orb3D = { x: dock3D.x + (pts3D[0].x - dock3D.x) * p, y: dock3D.y + (pts3D[0].y - dock3D.y) * p, z: dock3D.z + (pts3D[0].z - dock3D.z) * p };
         } else if (el < 7.8) {
-          const p = (el - 1.5) / 6.3, segs = Math.max(1, pts.length - 1), pos = p * segs;
-          const seg = Math.min(segs - 1, Math.floor(pos)), lp = pos - seg; activePos = pos;
-          const p0 = pts[seg], p1 = pts[seg + 1], cx = (p0.x + p1.x) / 2, cy = (p0.y + p1.y) / 2 - 22, inv = 1 - lp;
-          ox = inv * inv * p0.x + 2 * inv * lp * cx + lp * lp * p1.x;
-          oy = inv * inv * p0.y + 2 * inv * lp * cy + lp * lp * p1.y;
+          const p = (el - 1.5) / 6.3, segs = Math.max(1, count - 1), pos = p * segs, seg = Math.min(segs - 1, Math.floor(pos)), lp = pos - seg;
+          activePos = pos; curIdx = Math.min(count - 1, Math.round(pos));
+          const p0 = pts3D[seg], p1 = pts3D[seg + 1];
+          orb3D = { x: p0.x + (p1.x - p0.x) * lp, y: p0.y + (p1.y - p0.y) * lp - Math.sin(lp * Math.PI) * 26, z: p0.z + (p1.z - p0.z) * lp };
         } else {
-          const p = Math.min(1, (el - 7.8) / 1.7); alpha = Math.max(0, 1 - p);
-          const last = pts[pts.length - 1];
-          ox = last.x + (dock.x - last.x) * p; oy = last.y + (dock.y - last.y) * p;
-          sw.forEach((sp) => {
-            const spr = Math.sin(p * Math.PI) * sp.dist * 1.8;
-            c.beginPath(); c.arc(ox + Math.cos(sp.ang - el * 4.5 * sp.spd) * spr, oy + Math.sin(sp.ang - el * 4.5 * sp.spd) * spr, 2.2, 0, Math.PI * 2);
-            c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
-          });
+          const p = Math.min(1, (el - 7.8) / 1.7); alpha = Math.max(0, 1 - p); curIdx = count - 1;
+          const last = pts3D[count - 1];
+          orb3D = { x: last.x + (dock3D.x - last.x) * p, y: last.y + (dock3D.y - last.y) * p, z: last.z + (dock3D.z - last.z) * p };
         }
 
-        if (alpha > 0.02 && pts.length > 1) {
+        if (curIdx !== lastIdx) {
+          lastIdx = curIdx;
+          const nd = site.nodes[curIdx];
+          topBar.querySelector("#av-3d-kicker").textContent = site.name + " · Step " + (curIdx + 1) + "/" + count + ": " + nd.label + " (Click Orb to Pause & Act)";
+          topBar.querySelector("#av-3d-msg").textContent = nd.msg;
+          topBar.querySelector("#av-3d-act").textContent = nd.actLabel || "Learn More →";
+        }
+
+        const pts2D = pts3D.map((p) => proj(p, yaw));
+        const orb2D = proj(orb3D, yaw);
+        orbScreen = { x: orb2D.x, y: orb2D.y };
+
+        if (alpha > 0.02 && count > 1) {
           c.save(); c.globalAlpha = alpha;
-          for (let i = 0; i < pts.length - 1; i++) {
-            const p0 = pts[i], p1 = pts[i + 1], cx = (p0.x + p1.x) / 2, cy = (p0.y + p1.y) / 2 - 22;
-            const lit = activePos >= i;
-            c.beginPath(); c.moveTo(p0.x, p0.y); c.quadraticCurveTo(cx, cy, p1.x, p1.y);
-            c.strokeStyle = lit ? site.c1 : site.c1 + "45"; c.lineWidth = lit ? 3 : 1.6; c.stroke();
-            c.font = "700 9.5px monospace"; c.fillStyle = lit ? site.c1 : "rgba(180,210,225,.6)";
-            c.textAlign = "center"; c.fillText(site.edges[i] || "", cx, cy - 4);
-          }
-          pts.forEach((pt, idx) => {
-            const dist = Math.hypot(ox - pt.x, oy - pt.y);
-            const pop = dist < 48 ? 1 + (1 - dist / 48) * 0.24 : 1;
-            const visited = activePos >= idx - 0.1;
-            const nd = site.nodes[idx];
-            if (dist < 48) {
-              c.beginPath(); c.arc(pt.x, pt.y, 20 + (1 - dist / 48) * 20, 0, Math.PI * 2);
-              c.strokeStyle = site.c1 + "aa"; c.lineWidth = 2; c.stroke();
+          for (let i = 0; i < count - 1; i++) {
+            const a = pts2D[i], b = pts2D[i + 1], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2 - 26, passed = activePos > i + 0.15;
+            c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(cx, cy, b.x, b.y);
+            c.strokeStyle = passed ? site.c1 : site.c1 + "38"; c.lineWidth = passed ? 2.8 : 1.4; c.stroke();
+            if (passed && site.moneyFlow) {
+              for (let k = 0; k < 3; k++) {
+                const mp = (ts * 0.65 + k * 0.33) % 1, inv = 1 - mp;
+                const mx = inv * inv * a.x + 2 * inv * mp * cx + mp * mp * b.x;
+                const my = inv * inv * a.y + 2 * inv * mp * cy + mp * mp * b.y;
+                c.beginPath(); c.arc(mx, my, 2.3, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
+              }
             }
-            c.save(); c.translate(pt.x, pt.y); c.scale(pop, pop);
+          }
+          pts2D.map((pt, idx) => ({ pt, idx })).sort((u, v) => v.pt.z - u.pt.z).forEach(({ pt, idx }) => {
+            const dist = Math.hypot(orb2D.x - pt.x, orb2D.y - pt.y), pop = dist < 50 ? 1 + (1 - dist / 50) * 0.24 : 1, visited = activePos >= idx - 0.1, nd = site.nodes[idx];
+            if (dist < 50) { c.beginPath(); c.arc(pt.x, pt.y, (18 + (1 - dist / 50) * 20) * pt.s, 0, Math.PI * 2); c.strokeStyle = site.c1 + "aa"; c.lineWidth = 2; c.stroke(); }
+            c.save(); c.translate(pt.x, pt.y); c.scale(pt.s * pop, pt.s * pop);
             c.font = "700 11px Inter, sans-serif"; const w1 = c.measureText(nd.label).width;
             c.font = "600 9px monospace"; const w2 = c.measureText(nd.sub).width;
             const tw = Math.max(w1, w2) + 20;
-            c.fillStyle = visited ? "rgba(6,22,36,.94)" : "rgba(10,20,32,.74)";
-            c.strokeStyle = visited ? site.c1 : "rgba(150,180,200,.42)"; c.lineWidth = visited ? 2 : 1.1;
+            c.fillStyle = visited ? "rgba(6,22,36,.95)" : "rgba(10,20,32,.72)";
+            c.strokeStyle = visited ? site.c1 : "rgba(150,180,200,.4)"; c.lineWidth = visited ? 2 : 1.1;
             c.beginPath(); c.roundRect(-tw / 2, -18, tw, 36, 11); c.fill(); c.stroke();
             c.fillStyle = visited ? "#fff" : "#b8d0dc"; c.font = "700 11px Inter, sans-serif"; c.textAlign = "center"; c.fillText(nd.label, 0, -4);
             c.fillStyle = visited ? site.c1 : "#8aa8b8"; c.font = "600 9px monospace"; c.fillText(nd.sub, 0, 10);
@@ -762,14 +727,23 @@
           });
           c.restore();
         }
-        drawOrb(ox, oy, now / 1000);
+
+        if (el < 1.5 || el >= 7.8) {
+          const p = el < 1.5 ? el / 1.5 : (el - 7.8) / 1.7, dir = el < 1.5 ? 1 : -1;
+          sw.forEach((sp) => {
+            const spr = Math.sin(p * Math.PI) * sp.dist * 1.9 * orb2D.s;
+            c.beginPath(); c.arc(orb2D.x + Math.cos(sp.ang + dir * el * 4.5 * sp.spd) * spr, orb2D.y + Math.sin(sp.ang + dir * el * 4.5 * sp.spd) * spr, 2.3, 0, Math.PI * 2);
+            c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
+          });
+        }
+        drawOrb(orb2D.x, orb2D.y, orb2D.s, ts);
         etherRaf = requestAnimationFrame(frame);
       }
       etherRaf = requestAnimationFrame(frame);
     }
 
     function scheduleMode2Tips() {
-      clearMode2Timers(); if (typeof stopEtherDemo === "function") stopEtherDemo();
+      clearMode2Timers();
       [30, 60, 90, 180, 360].forEach((sec, idx) => {
         mode2Timers.push(setTimeout(() => runEtherDemo(idx), sec * 1000));
       });
