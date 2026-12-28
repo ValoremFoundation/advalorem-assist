@@ -472,7 +472,7 @@
       loh: {
         name: "Love of Humanity", c1: "#f472b6", c2: "#4deac8", moneyFlow: true,
         nodes: [
-          { label: "Donor", sub: "501(c)(3) Gift", msg: "Donor contributes STRK or USDC to support Monmouth County families.", actLabel: "Fund Pool ↗", href: "https://starknet.advalorem.io/civic/" },
+          { label: "Donor", sub: "501(c)(3) Gift", msg: "Donate in USD or contribute STRK/USDC to support Monmouth County families.", actLabel: "Donate in USD ↗", href: "https://lovehumanity.charity" },
           { label: "Relief Pool", sub: "Principal Intact", msg: "Funds enter a transparent 501(c)(3) endowment instead of vanishing in one check.", actLabel: "See Endowment ↗", href: "https://starknet.advalorem.io/civic/" },
           { label: "Endowment Yield", sub: "Compounds 24/7", msg: "Locked principal earns recurring Starknet yield year after year.", actLabel: "Contact Us ↗", href: "mailto:info@advalorem.io" },
           { label: "Verified Need", sub: "Milestone Audit", msg: "Every payout is audited against verified household utility-shutoff prevention.", actLabel: "Join Discord ↗", href: "https://discord.gg/8AYXu7YTsz" },
@@ -568,7 +568,15 @@
           return;
         }
       }
-      if (nd.href) window.open(nd.href, nd.href.startsWith("mailto:") ? "_self" : "_blank", "noopener");
+      if (nd.href) {
+        if (nd.href.startsWith("mailto:")) {
+          const to = nd.href.replace("mailto:", "");
+          const subj = encodeURIComponent((nd.actLabel || "Inquiry") + " — " + (document.title || location.hostname));
+          window.open("https://mail.google.com/mail/?view=cm&fs=1&to=" + to + "&su=" + subj, "_blank", "noopener");
+        } else {
+          window.open(nd.href, "_blank", "noopener");
+        }
+      }
     }
 
     function runEtherDemo(beatIdx) {
@@ -590,8 +598,7 @@
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px">' +
           '<button type="button" id="av-3d-act" style="padding:11px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#2dd4bf,#8b7cff);color:#03111c;font-weight:800;cursor:pointer;font-size:18px"></button>' +
-          '<a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700">Discord ↗</a>' +
-          '<a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a>' +
+          '<a href="https://mail.google.com/mail/?view=cm&fs=1&to=info@advalorem.io" target="_blank" rel="noopener" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a>' +
           '<button type="button" id="av-3d-x" style="background:none;border:0;color:#99bcc4;cursor:pointer;font-size:15px;line-height:1">×</button>' +
         '</div>';
       ov.appendChild(topBar);
