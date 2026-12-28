@@ -578,18 +578,18 @@
       const site = MODE2_SITES[detectSiteKey()] || MODE2_SITES.hub;
       const count = Math.min(site.nodes.length, beatIdx + 2);
       const ov = document.createElement("div");
-      ov.style.cssText = "position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);height:68vh;min-height:440px;max-height:600px;z-index:2147483640;pointer-events:none;";
+      ov.style.cssText = "position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);height:82vh;min-height:560px;max-height:820px;z-index:2147483640;pointer-events:none;";
 
       // Live dynamic message banner ABOVE the 3D diagram
       const topBar = document.createElement("div");
-      topBar.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:14px;width:min(860px,calc(100vw - 28px));padding:14px 20px;border-radius:14px;background:rgba(3,10,18,.96);backdrop-filter:blur(14px);border:1.5px solid " + site.c1 + ";color:#ffffff;font-family:Inter,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.78), 0 0 24px " + site.c1 + "33;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
+      topBar.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:14px;width:min(1120px,calc(100vw - 28px));padding:18px 26px;border-radius:14px;background:rgba(3,10,18,.96);backdrop-filter:blur(14px);border:1.5px solid " + site.c1 + ";color:#ffffff;font-family:Inter,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.78), 0 0 24px " + site.c1 + "33;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
       topBar.innerHTML =
         '<div style="flex:1;min-width:200px">' +
-          '<div id="av-3d-kicker" style="font-size:13px;font-family:monospace;font-weight:700;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase"></div>' +
-          '<div id="av-3d-msg" style="font-size:17px;color:#fff;margin-top:4px;line-height:1.4;font-weight:600"></div>' +
+          '<div id="av-3d-kicker" style="font-size:18px;font-family:monospace;font-weight:800;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase"></div>' +
+          '<div id="av-3d-msg" style="font-size:24px;color:#fff;margin-top:6px;line-height:1.35;font-weight:700"></div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px">' +
-          '<button type="button" id="av-3d-act" style="padding:8px 14px;border-radius:10px;border:0;background:linear-gradient(135deg,#2dd4bf,#8b7cff);color:#03111c;font-weight:800;cursor:pointer;font-size:13.5px"></button>' +
+          '<button type="button" id="av-3d-act" style="padding:11px 20px;border-radius:12px;border:0;background:linear-gradient(135deg,#2dd4bf,#8b7cff);color:#03111c;font-weight:800;cursor:pointer;font-size:18px"></button>' +
           '<a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700">Discord ↗</a>' +
           '<a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a>' +
           '<button type="button" id="av-3d-x" style="background:none;border:0;color:#99bcc4;cursor:pointer;font-size:15px;line-height:1">×</button>' +
@@ -627,7 +627,7 @@
       const W = ov.clientWidth, H = ov.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const span = Math.min(W * 0.84, 820);
+      const span = Math.min(W * 0.88, 1280);
       const pts3D = [];
       for (let i = 0; i < count; i++) {
         const f = count === 1 ? 0.5 : i / (count - 1);
@@ -718,13 +718,13 @@
           for (let i = 0; i < count - 1; i++) {
             const a = pts2D[i], b = pts2D[i + 1], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2 - 26, passed = activePos > i + 0.15;
             c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(cx, cy, b.x, b.y);
-            c.strokeStyle = passed ? site.c1 : site.c1 + "38"; c.lineWidth = passed ? 4.2 : 2.0; c.stroke();
+            c.strokeStyle = passed ? site.c1 : site.c1 + "38"; c.lineWidth = passed ? 6.5 : 3.0; c.stroke();
             if (passed && site.moneyFlow) {
               for (let k = 0; k < 3; k++) {
                 const mp = (ts * 0.65 + k * 0.33) % 1, inv = 1 - mp;
                 const mx = inv * inv * a.x + 2 * inv * mp * cx + mp * mp * b.x;
                 const my = inv * inv * a.y + 2 * inv * mp * cy + mp * mp * b.y;
-                c.beginPath(); c.arc(mx, my, 2.3, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
+                c.beginPath(); c.arc(mx, my, 4.2, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
               }
             }
           }
@@ -732,14 +732,14 @@
             const dist = Math.hypot(orb2D.x - pt.x, orb2D.y - pt.y), pop = dist < 50 ? 1 + (1 - dist / 50) * 0.24 : 1, visited = activePos >= idx - 0.1, nd = site.nodes[idx];
             if (dist < 50) { c.beginPath(); c.arc(pt.x, pt.y, (18 + (1 - dist / 50) * 20) * pt.s, 0, Math.PI * 2); c.strokeStyle = site.c1 + "aa"; c.lineWidth = 2; c.stroke(); }
             c.save(); c.translate(pt.x, pt.y); c.scale(pt.s * pop, pt.s * pop);
-            c.font = "800 16px Inter, sans-serif"; const w1 = c.measureText(nd.label).width;
-            c.font = "700 13px monospace"; const w2 = c.measureText(nd.sub).width;
-            const tw = Math.max(w1, w2) + 32;
+            c.font = "800 26px Inter, sans-serif"; const w1 = c.measureText(nd.label).width;
+            c.font = "700 20px monospace"; const w2 = c.measureText(nd.sub).width;
+            const tw = Math.max(w1, w2) + 52;
             c.fillStyle = visited ? "rgba(6,22,36,.95)" : "rgba(10,20,32,.72)";
             c.strokeStyle = visited ? site.c1 : "rgba(150,180,200,.4)"; c.lineWidth = visited ? 2 : 1.1;
-            c.beginPath(); c.roundRect(-tw / 2, -27, tw, 54, 15); c.fill(); c.stroke();
-            c.fillStyle = visited ? "#fff" : "#b8d0dc"; c.font = "800 16px Inter, sans-serif"; c.textAlign = "center"; c.fillText(nd.label, 0, -6);
-            c.fillStyle = visited ? site.c1 : "#8aa8b8"; c.font = "700 13px monospace"; c.fillText(nd.sub, 0, 14);
+            c.beginPath(); c.roundRect(-tw / 2, -42, tw, 84, 22); c.fill(); c.stroke();
+            c.fillStyle = visited ? "#fff" : "#b8d0dc"; c.font = "800 26px Inter, sans-serif"; c.textAlign = "center"; c.fillText(nd.label, 0, -10);
+            c.fillStyle = visited ? site.c1 : "#8aa8b8"; c.font = "700 20px monospace"; c.fillText(nd.sub, 0, 22);
             c.restore();
           });
           c.restore();
@@ -755,7 +755,7 @@
             c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
           });
         }
-        drawOrb(orb2D.x, orb2D.y, orb2D.s * 1.45, ts);
+        drawOrb(orb2D.x, orb2D.y, orb2D.s * 2.4, ts);
         etherRaf = requestAnimationFrame(frame);
       }
       etherRaf = requestAnimationFrame(frame);
