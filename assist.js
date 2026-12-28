@@ -337,9 +337,9 @@
       if (orbMode === 2) { tx = Math.max(12, innerWidth - 124); ty = Math.max(12, innerHeight - 134); } const followEase = orbMode === 1 ? 0.025 : orbMode === 2 ? 0.06 : 0.1; x += (tx - x) * followEase; y += (ty - y) * followEase;
       wrap.style.transform = `translate3d(${x | 0}px,${y | 0}px,0)`;
       if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
-      posPill(); updateBeam();
+      posPill(); if (orbMode !== 2) updateBeam();
 
-      if (sparks.length || swarm.length) {
+      if (orbMode === 2) { if (sparks.length || swarm.length) { sparks = []; swarm = []; fxCtx.clearRect(0, 0, fx.width, fx.height); } } else if (sparks.length || swarm.length) {
         fxCtx.clearRect(0, 0, fx.width, fx.height);
         sparks = sparks.filter((s) => s.life > 0.03);
         for (const s of sparks) {
@@ -467,7 +467,7 @@
       } else {
         ++speakToken;
         if (audio) { audio.pause(); audio = null; }
-        if (typeof clearHighlight === "function") clearHighlight();
+        if (typeof clearHighlight === "function") clearHighlight(); sparks = []; swarm = []; if (typeof fxCtx !== "undefined" && fxCtx) fxCtx.clearRect(0, 0, fx.width, fx.height);
         if (typeof pill !== "undefined" && pill) pill.classList.remove("show");
         if (typeof setState === "function") setState("idle");
         canvas.style.filter = "grayscale(100%) brightness(0.50) contrast(1.1)";
