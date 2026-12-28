@@ -276,12 +276,16 @@
       if (now - lastMouseCheck < 100) return;
       lastMouseCheck = now; lastMove = now;
       if (inWelcome || hovering) return;
-      const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
-      if (target) targetElement(target, 320);
-      if (reducedMotion || Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < 160) return;
+      if (!orbDisabled) {
+        const target = findCard(document.elementFromPoint(e.clientX, e.clientY));
+        if (target) targetElement(target, 320);
+      }
+      const distGate = orbDisabled ? 340 : 160;
+      if (reducedMotion || Math.hypot(e.clientX - (x + 55), e.clientY - (y + 55)) < distGate) return;
       canvas.classList.remove("sleeping");
-      tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + 60));
-      ty = Math.min(innerHeight - 134, Math.max(12, e.clientY + 52));
+      const offX = orbDisabled ? 115 : 60, offY = orbDisabled ? 98 : 52;
+      tx = Math.min(innerWidth - 124, Math.max(12, e.clientX + offX));
+      ty = Math.min(innerHeight - 134, Math.max(12, e.clientY + offY));
     }, { passive: true });
 
     window.addEventListener("scroll", () => {
@@ -327,7 +331,7 @@
       if (!reducedMotion) {
         t += (state === "thinking" ? 0.11 : state === "speaking" ? 0.09 : state === "listening" ? 0.06 : 0.035) * mood.speed;
       }
-      x += (tx - x) * 0.1; y += (ty - y) * 0.1;
+      const followEase = orbDisabled ? 0.025 : 0.1; x += (tx - x) * followEase; y += (ty - y) * followEase;
       wrap.style.transform = `translate3d(${x | 0}px,${y | 0}px,0)`;
       if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
       posPill(); updateBeam();
@@ -414,7 +418,27 @@
     const setState = (s) => { state = s; canvas.classList.remove("sleeping", "welcome"); };
     let rec = null, chunks = [], stream = null, audio = null, timer = null;
 
+    let orbDisabled = localStorage.getItem("advalorem_orb_disabled") === "1";
+    function setOrbDisabled(flag) {
+      orbDisabled = !!flag;
+      try { localStorage.setItem("advalorem_orb_disabled", orbDisabled ? "1" : "0"); } catch (_) {}
+      if (orbDisabled) {
+        ++speakToken;
+        if (audio) { audio.pause(); audio = null; }
+        if (typeof clearHighlight === "function") clearHighlight();
+        if (typeof pill !== "undefined" && pill) pill.classList.remove("show");
+        if (typeof setState === "function") setState("idle");
+        canvas.style.filter = "grayscale(100%) brightness(0.88) contrast(0.95)";
+        canvas.title = "Disabled (gray mode) — Double-click to enable voice";
+      } else {
+        canvas.style.filter = "";
+        canvas.title = "Click to talk · Double-click to disable (gray mode)";
+      }
+    }
+    setOrbDisabled(orbDisabled);
+
     async function speakText(text) {
+      if (orbDisabled) return false;
       const myTok = ++speakToken;
       if (audio) { audio.pause(); audio = null; }
       try {
@@ -494,7 +518,19 @@
       if (state === "listening") stopRec();
       else { if (audio) { audio.pause(); audio = null; } listen(); }
     }
-    canvas.addEventListener("click", toggleTalk);
+    let clickTimer = null;
+    canvas.addEventListener("click", (e) => {
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; return; }
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        if (!orbDisabled) toggleTalk(e);
+      }, 250);
+    });
+    canvas.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+      setOrbDisabled(!orbDisabled);
+    });
     canvas.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTalk(e); }
     });
