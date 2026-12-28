@@ -423,8 +423,37 @@
 
     let orbMode = parseInt(localStorage.getItem("advalorem_orb_mode") || "0", 10);
     if (![0, 1, 2].includes(orbMode)) orbMode = 0;
+    let mode2Timers = [];
+    function clearMode2Timers() {
+      mode2Timers.forEach((id) => clearTimeout(id));
+      mode2Timers = [];
+    }
+    const MODE2_TIPS = [
+      "Tip: Delegate 10+ STRK (or use 1-click Avnu Zap) on /ops/ at a flat 2% fee — keep 98% of staking yield.",
+      "Tip: Hover any card in Mode 1 (single double-click) for silent visual guides, or double-click again for full voice.",
+      "Tip: Visit /civic/ to lock STRK or RWAs and mint portable ERC-721 avCIVIC Stakeholder NFTs.",
+      "Tip: Connect Claude or ChatGPT to our open-source Starknet MCP server via /agents/.",
+      "Need help or want to partner? Reach us anytime below — I'll stay quietly docked here until you double-click."
+    ];
+    const MODE2_LINKS = '<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(77,234,200,.22);display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px"><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700">Discord ↗</a><span style="opacity:.4">·</span><a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a></div>';
+    function scheduleMode2Tips() {
+      clearMode2Timers();
+      const delays = [30, 60, 90, 180, 360];
+      delays.forEach((sec, idx) => {
+        const id = setTimeout(() => {
+          if (orbMode !== 2) return;
+          if (typeof pillT !== "undefined" && pillT && typeof pill !== "undefined" && pill) {
+            pillT.innerHTML = '<span>' + MODE2_TIPS[idx] + '</span>' + MODE2_LINKS;
+            pill.classList.add("show");
+            if (typeof posPill === "function") posPill();
+          }
+        }, sec * 1000);
+        mode2Timers.push(id);
+      });
+    }
     function setOrbMode(m) {
       orbMode = m % 3;
+      clearMode2Timers();
       try { localStorage.setItem("advalorem_orb_mode", String(orbMode)); } catch (_) {}
       if (orbMode === 0) {
         canvas.style.filter = "";
@@ -432,10 +461,9 @@
       } else if (orbMode === 1) {
         ++speakToken;
         if (audio) { audio.pause(); audio = null; }
-        if (typeof pill !== "undefined" && pill) pill.classList.remove("show");
         if (typeof setState === "function") setState("idle");
         canvas.style.filter = "grayscale(100%) brightness(0.92) contrast(0.95)";
-        canvas.title = "Muted (gray) — Double-click to dock in corner";
+        canvas.title = "Muted (gray) — Points & shows text silently · Double-click to dock";
       } else {
         ++speakToken;
         if (audio) { audio.pause(); audio = null; }
@@ -446,6 +474,7 @@
         canvas.title = "Docked (dark gray) — Double-click to re-enable";
         tx = Math.max(12, innerWidth - 124);
         ty = Math.max(12, innerHeight - 134);
+        scheduleMode2Tips();
       }
     }
     setOrbMode(orbMode);
