@@ -276,7 +276,7 @@
       if (now - lastMouseCheck < 100) return;
       lastMouseCheck = now; lastMove = now;
       if (inWelcome || hovering) return;
-      if (orbMode === 2) {
+      if (orbMode >= 2) {
         tx = Math.max(12, innerWidth - 124);
         ty = Math.max(12, innerHeight - 134);
         return;
@@ -334,12 +334,12 @@
       if (!reducedMotion) {
         t += (state === "thinking" ? 0.11 : state === "speaking" ? 0.09 : state === "listening" ? 0.06 : 0.035) * mood.speed;
       }
-      if (orbMode === 2) { tx = Math.max(12, innerWidth - 124); ty = Math.max(12, innerHeight - 134); } const followEase = orbMode === 1 ? 0.025 : orbMode === 2 ? 0.06 : 0.1; x += (tx - x) * followEase; y += (ty - y) * followEase;
+      if (orbMode >= 2) { tx = Math.max(12, innerWidth - 124); ty = Math.max(12, innerHeight - 134); } const followEase = orbMode === 1 ? 0.025 : orbMode >= 2 ? 0.06 : 0.1; x += (tx - x) * followEase; y += (ty - y) * followEase;
       wrap.style.transform = `translate3d(${x | 0}px,${y | 0}px,0)`;
       if (state === "idle" && !inWelcome && Date.now() - lastMove > 14000) canvas.classList.add("sleeping");
-      posPill(); if (orbMode !== 2) updateBeam();
+      posPill(); if (orbMode < 2) updateBeam();
 
-      if (orbMode === 2) { if (sparks.length || swarm.length) { sparks = []; swarm = []; fxCtx.clearRect(0, 0, fx.width, fx.height); } } else if (sparks.length || swarm.length) {
+      if (orbMode >= 2) { if (sparks.length || swarm.length) { sparks = []; swarm = []; fxCtx.clearRect(0, 0, fx.width, fx.height); } } else if (sparks.length || swarm.length) {
         fxCtx.clearRect(0, 0, fx.width, fx.height);
         sparks = sparks.filter((s) => s.life > 0.03);
         for (const s of sparks) {
@@ -422,7 +422,7 @@
     let rec = null, chunks = [], stream = null, audio = null, timer = null;
 
     let orbMode = parseInt(localStorage.getItem("advalorem_orb_mode") || "0", 10);
-    if (![0, 1, 2].includes(orbMode)) orbMode = 0;
+    if (![0, 1, 2, 3].includes(orbMode)) orbMode = 0;
     let mode2Timers = [];
     function clearMode2Timers() {
       mode2Timers.forEach((id) => clearTimeout(id));
@@ -774,10 +774,18 @@
         mode2Timers.push(setTimeout(() => runEtherDemo(idx), sec * 1000));
       });
     }
+    if (!document.getElementById("av-antimatter-style")) {
+      const amSt = document.createElement("style");
+      amSt.id = "av-antimatter-style";
+      amSt.textContent = "@keyframes avAntimatterPulse{0%,100%{opacity:.18}50%{opacity:.34}}";
+      document.head.appendChild(amSt);
+    }
     function setOrbMode(m) {
-      orbMode = m % 3;
+      orbMode = m % 4;
       clearMode2Timers();
       try { localStorage.setItem("advalorem_orb_mode", String(orbMode)); } catch (_) {}
+      canvas.style.opacity = "";
+      canvas.style.animation = "";
       if (orbMode === 0) {
         canvas.style.filter = "";
         canvas.title = "Active — Click to talk · Double-click for Gray (muted)";
@@ -787,17 +795,28 @@
         if (typeof setState === "function") setState("idle");
         canvas.style.filter = "grayscale(100%) brightness(0.92) contrast(0.95)";
         canvas.title = "Muted (gray) — Points & shows text silently · Double-click to dock";
-      } else {
+      } else if (orbMode === 2) {
         ++speakToken;
         if (audio) { audio.pause(); audio = null; }
         if (typeof clearHighlight === "function") clearHighlight(); sparks = []; swarm = []; if (typeof fxCtx !== "undefined" && fxCtx) fxCtx.clearRect(0, 0, fx.width, fx.height);
         if (typeof pill !== "undefined" && pill) pill.classList.remove("show");
         if (typeof setState === "function") setState("idle");
         canvas.style.filter = "grayscale(100%) brightness(0.50) contrast(1.1)";
-        canvas.title = "Docked (dark gray) — Double-click to re-enable";
+        canvas.title = "Docked (dark gray) — Periodic tips · Double-click for Antimatter (stealth)";
         tx = Math.max(12, innerWidth - 124);
         ty = Math.max(12, innerHeight - 134);
         scheduleMode2Tips();
+      } else {
+        ++speakToken;
+        if (audio) { audio.pause(); audio = null; }
+        if (typeof clearHighlight === "function") clearHighlight(); sparks = []; swarm = []; if (typeof fxCtx !== "undefined" && fxCtx) fxCtx.clearRect(0, 0, fx.width, fx.height);
+        if (typeof pill !== "undefined" && pill) pill.classList.remove("show");
+        if (typeof setState === "function") setState("idle");
+        canvas.style.filter = "grayscale(85%) hue-rotate(245deg) brightness(0.32) contrast(1.45) drop-shadow(0 0 10px rgba(139,124,255,0.28))";
+        canvas.style.animation = "avAntimatterPulse 5s ease-in-out infinite";
+        canvas.title = "Antimatter (stealth) — Zero animations · Double-click to re-enable";
+        tx = Math.max(12, innerWidth - 124);
+        ty = Math.max(12, innerHeight - 134);
       }
     }
     setOrbMode(orbMode);
@@ -894,7 +913,7 @@
     canvas.addEventListener("dblclick", (e) => {
       e.preventDefault();
       if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
-      setOrbMode((orbMode + 1) % 3);
+      setOrbMode((orbMode + 1) % 4);
     });
     canvas.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleTalk(e); }
