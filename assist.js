@@ -550,6 +550,7 @@
 
     let etherOverlay = null, etherRaf = 0;
     function stopEtherDemo() {
+      if (typeof wrap !== "undefined" && wrap) wrap.style.opacity = "1";
       if (etherRaf) { cancelAnimationFrame(etherRaf); etherRaf = 0; }
       if (etherOverlay && etherOverlay.parentNode) etherOverlay.parentNode.removeChild(etherOverlay);
       etherOverlay = null;
@@ -573,6 +574,7 @@
     function runEtherDemo(beatIdx) {
       if (orbMode !== 2) return;
       stopEtherDemo();
+      if (typeof wrap !== "undefined" && wrap) wrap.style.opacity = "0";
       const site = MODE2_SITES[detectSiteKey()] || MODE2_SITES.hub;
       const count = Math.min(site.nodes.length, beatIdx + 2);
       const ov = document.createElement("div");
