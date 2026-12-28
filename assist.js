@@ -578,11 +578,11 @@
       const site = MODE2_SITES[detectSiteKey()] || MODE2_SITES.hub;
       const count = Math.min(site.nodes.length, beatIdx + 2);
       const ov = document.createElement("div");
-      ov.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:52vh;min-height:310px;max-height:450px;z-index:2147483640;pointer-events:none;";
+      ov.style.cssText = "position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);height:58vh;min-height:360px;max-height:480px;z-index:2147483640;pointer-events:none;";
 
       // Live dynamic message banner ABOVE the 3D diagram
       const topBar = document.createElement("div");
-      topBar.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(700px,calc(100vw - 28px));padding:9px 14px;border-radius:12px;background:rgba(4,15,26,.88);backdrop-filter:blur(10px);border:1px solid rgba(77,234,200,.36);color:#eefaff;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 32px rgba(0,0,0,.45);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
+      topBar.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);top:14px;width:min(680px,calc(100vw - 28px));padding:11px 16px;border-radius:14px;background:rgba(3,10,18,.96);backdrop-filter:blur(14px);border:1.5px solid " + site.c1 + ";color:#ffffff;font-family:Inter,system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.78), 0 0 24px " + site.c1 + "33;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
       topBar.innerHTML =
         '<div style="flex:1;min-width:200px">' +
           '<div id="av-3d-kicker" style="font-size:10px;font-family:monospace;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase"></div>' +
@@ -634,7 +634,21 @@
         pts3D.push({ x: (f - 0.5) * span, y: Math.cos(f * Math.PI * 2) * 30 + 26, z: Math.sin(f * Math.PI) * -120 + (i % 2 === 0 ? 30 : -30) });
       }
       const dock3D = { x: span * 0.54, y: 110, z: -40 };
-      const sw = Array.from({ length: 24 }, (_, i) => ({ ang: (i / 24) * Math.PI * 2, dist: 20 + (i % 5) * 14, spd: 0.9 + (i % 4) * 0.35 }));
+      const sw = Array.from({ length: 48 }, (_, i) => ({ ang: (i / 48) * Math.PI * 2, dist: 34 + (i % 6) * 20, spd: 1.0 + (i % 5) * 0.38 }));
+      let actx = null;
+      function playChime(freq, dur, vol) {
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === "suspended") return;
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(freq, actx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(freq * 1.18, actx.currentTime + dur);
+          g.gain.setValueAtTime(vol || 0.045, actx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+          o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+        } catch (_) {}
+      }
+      playChime(280, 0.35, 0.05);
       const t0 = performance.now();
 
       function proj(p, yaw) {
@@ -645,9 +659,9 @@
 
       function drawOrb(ox, oy, sc, ts) {
         c.save(); c.translate(ox, oy); c.scale(sc, sc);
-        const halo = c.createRadialGradient(0, 0, 3, 0, 0, 28);
-        halo.addColorStop(0, site.c1 + "dd"); halo.addColorStop(0.45, site.c2 + "55"); halo.addColorStop(1, "rgba(0,0,0,0)");
-        c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2); c.fillStyle = halo; c.fill();
+        const halo = c.createRadialGradient(0, 0, 4, 0, 0, 42);
+        halo.addColorStop(0, "#ffffff"); halo.addColorStop(0.28, site.c1 + "ee"); halo.addColorStop(0.6, site.c2 + "77"); halo.addColorStop(1, "rgba(0,0,0,0)");
+        c.beginPath(); c.arc(0, 0, 42, 0, Math.PI * 2); c.fillStyle = halo; c.fill();
         c.beginPath();
         for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.15) {
           const rr = 13 + Math.sin(a * 3 + ts * 3.2) * 1.6 + Math.cos(a * 5 - ts * 2.4) * 0.9;
@@ -667,21 +681,21 @@
         if (orbMode !== 2 || !etherOverlay) { stopEtherDemo(); return; }
         const effNow = paused ? pauseStart : now;
         const el = (effNow - t0 - pauseOffset) / 1000;
-        if (!paused && el > 9.5) { stopEtherDemo(); return; }
+        if (!paused && el > 15.0) { stopEtherDemo(); return; }
         c.clearRect(0, 0, W, H);
         const ts = now / 1000, yaw = Math.sin(ts * 0.45) * 0.22;
 
         let orb3D = dock3D, activePos = -1, alpha = 1;
-        if (el < 1.5) {
-          const p = el / 1.5; alpha = p * 0.75; curIdx = 0;
+        if (el < 2.2) {
+          const p = el / 2.2; alpha = p * 0.85; curIdx = 0;
           orb3D = { x: dock3D.x + (pts3D[0].x - dock3D.x) * p, y: dock3D.y + (pts3D[0].y - dock3D.y) * p, z: dock3D.z + (pts3D[0].z - dock3D.z) * p };
-        } else if (el < 7.8) {
-          const p = (el - 1.5) / 6.3, segs = Math.max(1, count - 1), pos = p * segs, seg = Math.min(segs - 1, Math.floor(pos)), lp = pos - seg;
+        } else if (el < 12.8) {
+          const p = (el - 2.2) / 10.6, segs = Math.max(1, count - 1), pos = p * segs, seg = Math.min(segs - 1, Math.floor(pos)), lp = pos - seg;
           activePos = pos; curIdx = Math.min(count - 1, Math.round(pos));
           const p0 = pts3D[seg], p1 = pts3D[seg + 1];
           orb3D = { x: p0.x + (p1.x - p0.x) * lp, y: p0.y + (p1.y - p0.y) * lp - Math.sin(lp * Math.PI) * 26, z: p0.z + (p1.z - p0.z) * lp };
         } else {
-          const p = Math.min(1, (el - 7.8) / 1.7); alpha = Math.max(0, 1 - p); curIdx = count - 1;
+          const p = Math.min(1, (el - 12.8) / 2.2); alpha = Math.max(0, 1 - p); curIdx = count - 1;
           const last = pts3D[count - 1];
           orb3D = { x: last.x + (dock3D.x - last.x) * p, y: last.y + (dock3D.y - last.y) * p, z: last.z + (dock3D.z - last.z) * p };
         }
@@ -692,6 +706,7 @@
           topBar.querySelector("#av-3d-kicker").textContent = site.name + " · Step " + (curIdx + 1) + "/" + count + ": " + nd.label + " (Click Orb to Pause & Act)";
           topBar.querySelector("#av-3d-msg").textContent = nd.msg;
           topBar.querySelector("#av-3d-act").textContent = nd.actLabel || "Learn More →";
+          playChime([392, 440, 523.25, 587.33, 659.25][curIdx % 5], 0.22, 0.045);
         }
 
         const pts2D = pts3D.map((p) => proj(p, yaw));
@@ -730,8 +745,10 @@
           c.restore();
         }
 
-        if (el < 1.5 || el >= 7.8) {
-          const p = el < 1.5 ? el / 1.5 : (el - 7.8) / 1.7, dir = el < 1.5 ? 1 : -1;
+        if (el < 2.2 || el >= 12.8) {
+          const p = el < 2.2 ? el / 2.2 : (el - 12.8) / 2.2, dir = el < 2.2 ? 1 : -1;
+          c.beginPath(); c.arc(orb2D.x, orb2D.y, 16 + Math.sin(p * Math.PI) * 68, 0, Math.PI * 2);
+          c.strokeStyle = site.c1 + "bb"; c.lineWidth = 2.5; c.stroke();
           sw.forEach((sp) => {
             const spr = Math.sin(p * Math.PI) * sp.dist * 1.9 * orb2D.s;
             c.beginPath(); c.arc(orb2D.x + Math.cos(sp.ang + dir * el * 4.5 * sp.spd) * spr, orb2D.y + Math.sin(sp.ang + dir * el * 4.5 * sp.spd) * spr, 2.3, 0, Math.PI * 2);
