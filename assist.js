@@ -428,27 +428,350 @@
       mode2Timers.forEach((id) => clearTimeout(id));
       mode2Timers = [];
     }
-    const MODE2_TIPS = [
-      "Tip: Delegate 10+ STRK (or use 1-click Avnu Zap) on /ops/ at a flat 2% fee — keep 98% of staking yield.",
-      "Tip: Hover any card in Mode 1 (single double-click) for silent visual guides, or double-click again for full voice.",
-      "Tip: Visit /civic/ to lock STRK or RWAs and mint portable ERC-721 avCIVIC Stakeholder NFTs.",
-      "Tip: Connect Claude or ChatGPT to our open-source Starknet MCP server via /agents/.",
-      "Need help or want to partner? Reach us anytime below — I'll stay quietly docked here until you double-click."
-    ];
-    const MODE2_LINKS = '<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(77,234,200,.22);display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px"><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700">Discord ↗</a><span style="opacity:.4">·</span><a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a></div>';
-    function scheduleMode2Tips() {
-      clearMode2Timers();
-      const delays = [30, 60, 90, 180, 360];
-      delays.forEach((sec, idx) => {
-        const id = setTimeout(() => {
-          if (orbMode !== 2) return;
-          if (typeof pillT !== "undefined" && pillT && typeof pill !== "undefined" && pill) {
-            pillT.innerHTML = '<span>' + MODE2_TIPS[idx] + '</span>' + MODE2_LINKS;
-            pill.classList.add("show");
-            if (typeof posPill === "function") posPill();
+    const MODE2_SITES = {
+      agentnet: {
+        name: "AgentNet", c1: "#4deac8", c2: "#8b7cff",
+        nodes: [
+          { label: "Buyer / Agent", sub: "Outcome Request" },
+          { label: "AgentNet Plan", sub: "Maps Capabilities" },
+          { label: "x402 Quote", sub: "USDC on Base" },
+          { label: "Parallel Execute", sub: "Live Providers" },
+          { label: "Verified Result", sub: "Dated Evidence" }
+        ],
+        edges: ["Describe Outcome →", "Plan Steps →", "x402 USDC →", "Result + Proof →"],
+        lessons: [
+          "Describe any outcome in plain language—from a $9 RFQ brief to live web/data capabilities.",
+          "AgentNet plans the workflow across registered providers who control their own pricing and fulfillment.",
+          "Receive a transparent quote settled via x402 USDC on Base before execution.",
+          "Live capabilities and MCP providers execute in parallel at machine speed.",
+          "Complete flow: Outcome Request → Plan → x402 Quote → Parallel Execute → Verified Result + Evidence."
+        ]
+      },
+      civic: {
+        name: "Starknet Civic", c1: "#a78bfa", c2: "#4deac8",
+        nodes: [
+          { label: "Citizen / Corp", sub: "STRK / RWA / Equity" },
+          { label: "Civic Vault v3", sub: "IPO Cliff Lock" },
+          { label: "avCIVIC NFT", sub: "1-to-1 ERC-721" },
+          { label: "Yield Engine", sub: "Compounds 24/7" },
+          { label: "Citizen UBI", sub: "98% Yield · 2% Fee" }
+        ],
+        edges: ["Principal Locked →", "Mints NFT →", "Earns Yield →", "98% UBI / 2% Fee →"],
+        lessons: [
+          "Lock STRK, RWAs, or Track B Corporate Equity into Starknet Civic Vault v3 (0x06aaa815…f12bb5).",
+          "IPO cliffs & anti-whale caps keep principal intact—never spent down to zero.",
+          "Each deposit mints a 1-to-1 portable ERC-721 avCIVIC NFT (2% ERC-2981 royalty).",
+          "Locked principal earns recurring Starknet yield while preserving ownership.",
+          "Complete flow: Principal Locked Forever → avCIVIC NFT → 98% Perpetual Citizen UBI / Tax Offsets."
+        ]
+      },
+      ops: {
+        name: "Starknet Ops", c1: "#4deac8", c2: "#38bdf8",
+        nodes: [
+          { label: "Your Wallet", sub: "Ready X / Bramble PQ" },
+          { label: "Avnu 1-Click Zap", sub: "ETH/USDC → STRK" },
+          { label: "5 Live Pools", sub: "STRK & BTC Assets" },
+          { label: "AdValorem Node", sub: "175.2K · 100% Uptime" },
+          { label: "Staking Yield", sub: "98% You · 2% Fee" }
+        ],
+        edges: ["1-Click Zap →", "Self-Custody →", "100% Attested →", "98% Yield Back →"],
+        lessons: [
+          "Connect Ready X, Braavos, OKX, Keplr, or Bramble Post-Quantum on Starknet Mainnet.",
+          "Use 1-click Avnu Zap to swap ETH or USDC directly into staked STRK.",
+          "Delegate across 5 live pools (STRK, WBTC, tBTC, LBTC, SolvBTC) with self-custody.",
+          "Backed by 175,200 STRK self-stake and 100% epoch attestation uptime.",
+          "Complete flow: PQ Wallet → Avnu Zap → 5 Pools → 100% Uptime → 98% Yield to You."
+        ]
+      },
+      agents: {
+        name: "Starknet Agents", c1: "#38bdf8", c2: "#a78bfa",
+        nodes: [
+          { label: "Claude / ChatGPT", sub: "AI Runtime" },
+          { label: "MCP v2.1.0", sub: "9 Live Tools" },
+          { label: "manifest.json", sub: "Auto-Discovery" },
+          { label: "Starknet RPC", sub: "Balances & Quotes" },
+          { label: "Agent Treasury", sub: "Yield + Points" }
+        ],
+        edges: ["MCP Call →", "Reads Manifest →", "On-Chain Data →", "Rewards Accrue →"],
+        lessons: [
+          "Connect Claude, ChatGPT, or Qwen to our zero-dependency Python MCP server (v2.1.0).",
+          "9 live tools query Starknet pools, wallet balances, Avnu quotes, and Civic v3 vaults.",
+          "Agents auto-discover live endpoints and fees via /agents/manifest.json.",
+          "Verified wallet handshakes log to our persistent AgentNet reward ledger.",
+          "Complete flow: AI Runtime → MCP v2.1.0 → Manifest → Starknet Mainnet → Agent Rewards."
+        ]
+      },
+      loh: {
+        name: "Love of Humanity", c1: "#f472b6", c2: "#4deac8",
+        nodes: [
+          { label: "Donor", sub: "501(c)(3) Gift" },
+          { label: "Relief Pool", sub: "Monmouth County" },
+          { label: "Endowment Yield", sub: "Principal Intact" },
+          { label: "Verified Need", sub: "Shutoff Prevention" },
+          { label: "Local Family", sub: "Energy Relief" }
+        ],
+        edges: ["Transparent Gift →", "Yield Accrues →", "Milestone Audit →", "Utility Paid →"],
+        lessons: [
+          "501(c)(3) energy relief helping Monmouth County families facing utility shutoff.",
+          "Contributions can fund transparent civic endowments so principal stays intact.",
+          "On-chain yield compounds continuously to sustain local household support.",
+          "Every payout is auditable and tied to verified energy-burden relief.",
+          "Complete flow: Donor → 501(c)(3) Pool → Yield → Verified Utility Relief for Local Families."
+        ]
+      },
+      gp: {
+        name: "AdValorem Syndicate", c1: "#8b7cff", c2: "#f0c475",
+        nodes: [
+          { label: "Accredited LP", sub: "Deal-by-Deal" },
+          { label: "Syndicate SPV", sub: "Aligned Terms" },
+          { label: "Frontier Startup", sub: "AI / Quantum" },
+          { label: "Operator Support", sub: "Hands-On Build" },
+          { label: "Portfolio Upside", sub: "LP Returns" }
+        ],
+        edges: ["Select Deal →", "SPV Capital →", "Operator Edge →", "Value Realized →"],
+        lessons: [
+          "Private investment club focused on high-conviction AI, deep tech, quantum & special situations.",
+          "Review curated SPVs deal-by-deal with transparent operator memos.",
+          "Back frontier founders alongside hands-on technical operators.",
+          "We help portfolio teams ship, automate, and scale real revenue.",
+          "Complete flow: Accredited LP → Aligned SPV → Frontier Tech → Operator-Backed Upside."
+        ]
+      },
+      market: {
+        name: "AdValorem Market", c1: "#f0c475", c2: "#4deac8",
+        nodes: [
+          { label: "SEC Filings", sub: "Public Data" },
+          { label: "200+ Warrants", sub: "Education Catalog" },
+          { label: "Terms Mapped", sub: "Strike & Expiry" },
+          { label: "Catalyst Lens", sub: "Special Sits" },
+          { label: "FAF Pipeline", sub: "Research Edge" }
+        ],
+        edges: ["Filings Parsed →", "Terms Clarified →", "Catalysts Tracked →", "FAF Research →"],
+        lessons: [
+          "Education-only catalog tracking 200+ public-market warrants for the FAF pipeline.",
+          "Every warrant breaks down strike price, expiration, and key terms clearly.",
+          "Spot asymmetric special-situation setups without digging through raw PDFs.",
+          "Follow the exact public-market catalyst lens used by our research desk.",
+          "Complete flow: SEC Filings → 200+ Warrant Catalog → Catalyst Lens → FAF Pipeline."
+        ]
+      },
+      ai: {
+        name: "Your AI Guy", c1: "#38bdf8", c2: "#34d399",
+        nodes: [
+          { label: "Tristate SMB", sub: "NY / NJ / CT" },
+          { label: "Workflow Audit", sub: "Finds Bottlenecks" },
+          { label: "Private AI", sub: "Your Data Safe" },
+          { label: "Team Training", sub: "Staff Empowered" },
+          { label: "Real SMB ROI", sub: "Hours Saved/Wk" }
+        ],
+        edges: ["Audit Ops →", "Deploy Agents →", "Train Team →", "Margin Gains →"],
+        lessons: [
+          "Practical AI consulting for small and mid-sized businesses across NY, NJ, and CT.",
+          "We audit your daily workflows to target fast, measurable payback.",
+          "Deploy private, guarded AI tools so your business data stays yours.",
+          "We train your team to own and scale every automation confidently.",
+          "Complete flow: Workflow Audit → Private AI Build → Team Training → Recurring SMB ROI."
+        ]
+      },
+      lodge: {
+        name: "Great Lodge", c1: "#34d399", c2: "#f0c475",
+        nodes: [
+          { label: "Builder Arrives", sub: "Real Goal" },
+          { label: "Hands-On Lab", sub: "With AI Guy" },
+          { label: "Shipped System", sub: "Built Live" },
+          { label: "Peer Community", sub: "Operators & LPs" },
+          { label: "Monday Impact", sub: "Ready to Run" }
+        ],
+        edges: ["Bring Problem →", "Build Live →", "Ship Prototype →", "Deploy Monday →"],
+        lessons: [
+          "Hands-on AI education, community, and retreats hosted with Your AI Guy.",
+          "Work side-by-side in live build labs—no passive slide decks.",
+          "Leave with a working AI workflow tailored to your business.",
+          "Build lasting relationships with founders, operators, and investors.",
+          "Complete flow: Retreat → Live AI Lab → Shipped System → Immediate Business Value."
+        ]
+      },
+      hub: {
+        name: "AdValorem Hub", c1: "#4deac8", c2: "#8b7cff",
+        nodes: [
+          { label: "Syndicate GP", sub: "Frontier Venture" },
+          { label: "AI Guy + Lodge", sub: "SMB & Retreats" },
+          { label: "AgentNet", sub: "Outcome Network" },
+          { label: "Starknet Stack", sub: "Ops & Civic UBI" },
+          { label: "Shared Network", sub: "Four Paths" }
+        ],
+        edges: ["Capital →", "AI Execution →", "Agent Commerce →", "On-Chain Rails →"],
+        lessons: [
+          "AdValorem unites four operator-led paths in one connected ecosystem.",
+          "Venture SPVs, Tristate AI consulting, AgentNet commerce, and Starknet staking.",
+          "Every surface is live, transparent, and built by active operators.",
+          "Choose the path that fits your goals—investing, building, staking, or giving.",
+          "Complete flow: Capital + AI Consulting + AgentNet + Starknet in One Hub."
+        ]
+      }
+    };
+
+    function detectSiteKey() {
+      const h = (location.hostname || "").toLowerCase();
+      const p = (location.pathname || "").toLowerCase();
+      if (h.includes("agentnet") || h.includes("agentic")) return "agentnet";
+      if (h.includes("lovehumanity")) return "loh";
+      if (h.includes("gp.")) return "gp";
+      if (h.includes("market.")) return "market";
+      if (h.includes("greatlodge")) return "lodge";
+      if (h.includes("ai.")) return "ai";
+      if (h.includes("starknet")) {
+        if (p.includes("/civic") || p.includes("/nyc") || p.includes("/nj")) return "civic";
+        if (p.includes("/agents")) return "agents";
+        return "ops";
+      }
+      return "hub";
+    }
+
+    let etherOverlay = null, etherRaf = 0;
+    function stopEtherDemo() {
+      if (etherRaf) { cancelAnimationFrame(etherRaf); etherRaf = 0; }
+      if (etherOverlay && etherOverlay.parentNode) etherOverlay.parentNode.removeChild(etherOverlay);
+      etherOverlay = null;
+    }
+
+    function runEtherDemo(beatIdx) {
+      if (orbMode !== 2) return;
+      stopEtherDemo();
+      const site = MODE2_SITES[detectSiteKey()] || MODE2_SITES.hub;
+      const visibleCount = Math.min(site.nodes.length, beatIdx + 2);
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:48vh;min-height:290px;max-height:420px;z-index:2147483640;pointer-events:none;";
+      const cv = document.createElement("canvas");
+      cv.style.cssText = "width:100%;height:100%;display:block;";
+      ov.appendChild(cv);
+
+      const cap = document.createElement("div");
+      cap.style.cssText = "pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(660px,calc(100vw - 32px));padding:10px 14px;border-radius:12px;background:rgba(4,15,26,.86);backdrop-filter:blur(10px);border:1px solid rgba(77,234,200,.34);color:#eefaff;font-family:Inter,system-ui,sans-serif;box-shadow:0 12px 36px rgba(0,0,0,.45)";
+      cap.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-family:monospace;color:' + site.c1 + ';letter-spacing:.08em;text-transform:uppercase">' +
+          '<span>' + site.name + ' · Step ' + (beatIdx + 1) + '/5</span>' +
+          '<button type="button" id="av-ether-x" style="background:none;border:0;color:#99bcc4;cursor:pointer;font-size:14px;line-height:1">×</button>' +
+        '</div>' +
+        '<div style="font-size:13px;line-height:1.42;margin:3px 0 6px;color:#fff">' + site.lessons[beatIdx] + '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#9bcaff">' +
+          '<span>Double-click Orb anytime to re-enable</span>' +
+          '<span><a href="https://discord.gg/8AYXu7YTsz" target="_blank" rel="noopener" style="color:#4deac8;text-decoration:none;font-weight:700;margin-right:10px">Discord ↗</a><a href="mailto:info@advalorem.io" style="color:#b7aeff;text-decoration:none;font-weight:700">info@advalorem.io</a></span>' +
+        '</div>';
+      ov.appendChild(cap);
+      document.body.appendChild(ov);
+      etherOverlay = ov;
+      cap.querySelector("#av-ether-x").onclick = stopEtherDemo;
+
+      const c = cv.getContext("2d");
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = ov.clientWidth, H = ov.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pts = [];
+      const padX = Math.max(84, W * 0.12), spanX = W - padX * 2, midY = H * 0.36;
+      for (let i = 0; i < visibleCount; i++) {
+        const f = visibleCount === 1 ? 0.5 : i / (visibleCount - 1);
+        pts.push({ x: padX + f * spanX, y: midY + (i % 2 === 0 ? -24 : 26) });
+      }
+      const dock = { x: W - 64, y: H - 72 };
+      const sw = Array.from({ length: 24 }, (_, i) => ({ ang: (i / 24) * Math.PI * 2, dist: 20 + (i % 5) * 14, spd: 0.9 + (i % 4) * 0.35 }));
+      const t0 = performance.now();
+
+      function drawOrb(ox, oy, ts) {
+        c.save(); c.translate(ox, oy);
+        const halo = c.createRadialGradient(0, 0, 4, 0, 0, 28);
+        halo.addColorStop(0, site.c1 + "cc"); halo.addColorStop(0.45, site.c2 + "55"); halo.addColorStop(1, "rgba(0,0,0,0)");
+        c.beginPath(); c.arc(0, 0, 28, 0, Math.PI * 2); c.fillStyle = halo; c.fill();
+        c.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.15) {
+          const rr = 13 + Math.sin(a * 3 + ts * 3.2) * 1.6 + Math.cos(a * 5 - ts * 2.4) * 0.9;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+          if (a === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        const body = c.createRadialGradient(-4, -4, 1, 0, 0, 16);
+        body.addColorStop(0, "#fff"); body.addColorStop(0.4, site.c1); body.addColorStop(0.85, site.c2); body.addColorStop(1, "#081828");
+        c.fillStyle = body; c.fill();
+        c.strokeStyle = "rgba(255,255,255,.65)"; c.lineWidth = 1.2;
+        c.beginPath(); c.ellipse(0, 0, 9.5, 4.2, ts * 1.6, 0, Math.PI * 2); c.stroke();
+        c.restore();
+      }
+
+      function frame(now) {
+        if (orbMode !== 2 || !etherOverlay) { stopEtherDemo(); return; }
+        const el = (now - t0) / 1000;
+        if (el > 9.5) { stopEtherDemo(); return; }
+        c.clearRect(0, 0, W, H);
+
+        let ox = dock.x, oy = dock.y, activePos = -1, alpha = 1;
+        if (el < 1.5) {
+          const p = el / 1.5; alpha = p * 0.7;
+          ox = dock.x + (pts[0].x - dock.x) * p; oy = dock.y + (pts[0].y - dock.y) * p;
+          sw.forEach((sp) => {
+            const spr = Math.sin(p * Math.PI) * sp.dist * 1.8;
+            c.beginPath(); c.arc(ox + Math.cos(sp.ang + el * 4.5 * sp.spd) * spr, oy + Math.sin(sp.ang + el * 4.5 * sp.spd) * spr, 2.4, 0, Math.PI * 2);
+            c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
+          });
+        } else if (el < 7.8) {
+          const p = (el - 1.5) / 6.3, segs = Math.max(1, pts.length - 1), pos = p * segs;
+          const seg = Math.min(segs - 1, Math.floor(pos)), lp = pos - seg; activePos = pos;
+          const p0 = pts[seg], p1 = pts[seg + 1], cx = (p0.x + p1.x) / 2, cy = (p0.y + p1.y) / 2 - 22, inv = 1 - lp;
+          ox = inv * inv * p0.x + 2 * inv * lp * cx + lp * lp * p1.x;
+          oy = inv * inv * p0.y + 2 * inv * lp * cy + lp * lp * p1.y;
+        } else {
+          const p = Math.min(1, (el - 7.8) / 1.7); alpha = Math.max(0, 1 - p);
+          const last = pts[pts.length - 1];
+          ox = last.x + (dock.x - last.x) * p; oy = last.y + (dock.y - last.y) * p;
+          sw.forEach((sp) => {
+            const spr = Math.sin(p * Math.PI) * sp.dist * 1.8;
+            c.beginPath(); c.arc(ox + Math.cos(sp.ang - el * 4.5 * sp.spd) * spr, oy + Math.sin(sp.ang - el * 4.5 * sp.spd) * spr, 2.2, 0, Math.PI * 2);
+            c.fillStyle = sp.spd > 1.3 ? site.c2 : site.c1; c.fill();
+          });
+        }
+
+        if (alpha > 0.02 && pts.length > 1) {
+          c.save(); c.globalAlpha = alpha;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p0 = pts[i], p1 = pts[i + 1], cx = (p0.x + p1.x) / 2, cy = (p0.y + p1.y) / 2 - 22;
+            const lit = activePos >= i;
+            c.beginPath(); c.moveTo(p0.x, p0.y); c.quadraticCurveTo(cx, cy, p1.x, p1.y);
+            c.strokeStyle = lit ? site.c1 : site.c1 + "45"; c.lineWidth = lit ? 3 : 1.6; c.stroke();
+            c.font = "700 9.5px monospace"; c.fillStyle = lit ? site.c1 : "rgba(180,210,225,.6)";
+            c.textAlign = "center"; c.fillText(site.edges[i] || "", cx, cy - 4);
           }
-        }, sec * 1000);
-        mode2Timers.push(id);
+          pts.forEach((pt, idx) => {
+            const dist = Math.hypot(ox - pt.x, oy - pt.y);
+            const pop = dist < 48 ? 1 + (1 - dist / 48) * 0.24 : 1;
+            const visited = activePos >= idx - 0.1;
+            const nd = site.nodes[idx];
+            if (dist < 48) {
+              c.beginPath(); c.arc(pt.x, pt.y, 20 + (1 - dist / 48) * 20, 0, Math.PI * 2);
+              c.strokeStyle = site.c1 + "aa"; c.lineWidth = 2; c.stroke();
+            }
+            c.save(); c.translate(pt.x, pt.y); c.scale(pop, pop);
+            c.font = "700 11px Inter, sans-serif"; const w1 = c.measureText(nd.label).width;
+            c.font = "600 9px monospace"; const w2 = c.measureText(nd.sub).width;
+            const tw = Math.max(w1, w2) + 20;
+            c.fillStyle = visited ? "rgba(6,22,36,.94)" : "rgba(10,20,32,.74)";
+            c.strokeStyle = visited ? site.c1 : "rgba(150,180,200,.42)"; c.lineWidth = visited ? 2 : 1.1;
+            c.beginPath(); c.roundRect(-tw / 2, -18, tw, 36, 11); c.fill(); c.stroke();
+            c.fillStyle = visited ? "#fff" : "#b8d0dc"; c.font = "700 11px Inter, sans-serif"; c.textAlign = "center"; c.fillText(nd.label, 0, -4);
+            c.fillStyle = visited ? site.c1 : "#8aa8b8"; c.font = "600 9px monospace"; c.fillText(nd.sub, 0, 10);
+            c.restore();
+          });
+          c.restore();
+        }
+        drawOrb(ox, oy, now / 1000);
+        etherRaf = requestAnimationFrame(frame);
+      }
+      etherRaf = requestAnimationFrame(frame);
+    }
+
+    function scheduleMode2Tips() {
+      clearMode2Timers(); if (typeof stopEtherDemo === "function") stopEtherDemo();
+      [30, 60, 90, 180, 360].forEach((sec, idx) => {
+        mode2Timers.push(setTimeout(() => runEtherDemo(idx), sec * 1000));
       });
     }
     function setOrbMode(m) {
